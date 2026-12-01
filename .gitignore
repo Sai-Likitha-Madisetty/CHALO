@@ -1,0 +1,24 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python / FastAPI
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / React / Vite
+node_modules/
+dist/
+.vite/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+
+test_chalo.db
