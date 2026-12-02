@@ -73,6 +73,24 @@ class Hold(Base):
 
     bus: Mapped[Bus] = relationship()
     user: Mapped[User] = relationship()
+    seat_assignments: Mapped[list["HoldSeat"]] = relationship(
+        back_populates="hold",
+        cascade="all, delete-orphan",
+        order_by="HoldSeat.seat_index",
+    )
+
+
+class HoldSeat(Base):
+    __tablename__ = "hold_seats"
+    __table_args__ = (
+        UniqueConstraint("hold_id", "seat_index", name="uq_hold_seats_index"),
+    )
+
+    hold_id: Mapped[str] = mapped_column(ForeignKey("holds.id"), primary_key=True)
+    seat_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seat_number: Mapped[str] = mapped_column(String(8), nullable=False)
+
+    hold: Mapped[Hold] = relationship(back_populates="seat_assignments")
 
 
 class Booking(Base):
@@ -98,6 +116,12 @@ class Booking(Base):
         order_by="BookingSeat.seat_index",
     )
     cancellation: Mapped["BookingCancellation | None"] = relationship(back_populates="booking", uselist=False)
+    contact: Mapped["BookingContact | None"] = relationship(back_populates="booking", uselist=False, cascade="all, delete-orphan")
+    passengers: Mapped[list["BookingPassenger"]] = relationship(
+        back_populates="booking",
+        cascade="all, delete-orphan",
+        order_by="BookingPassenger.passenger_index",
+    )
 
 
 class BookingSeat(Base):
@@ -111,6 +135,29 @@ class BookingSeat(Base):
     seat_number: Mapped[str] = mapped_column(String(8), nullable=False)
 
     booking: Mapped[Booking] = relationship(back_populates="seat_assignments")
+
+
+class BookingContact(Base):
+    __tablename__ = "booking_contacts"
+
+    booking_id: Mapped[str] = mapped_column(ForeignKey("bookings.id"), primary_key=True)
+    email: Mapped[str] = mapped_column(String(255), nullable=False)
+    mobile: Mapped[str] = mapped_column(String(24), nullable=False)
+
+    booking: Mapped[Booking] = relationship(back_populates="contact")
+
+
+class BookingPassenger(Base):
+    __tablename__ = "booking_passengers"
+
+    booking_id: Mapped[str] = mapped_column(ForeignKey("bookings.id"), primary_key=True)
+    passenger_index: Mapped[int] = mapped_column(Integer, primary_key=True)
+    seat_number: Mapped[str] = mapped_column(String(8), nullable=False)
+    full_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    age: Mapped[int] = mapped_column(Integer, nullable=False)
+    category: Mapped[str] = mapped_column(String(20), nullable=False)
+
+    booking: Mapped[Booking] = relationship(back_populates="passengers")
 
 
 class BookingCancellation(Base):

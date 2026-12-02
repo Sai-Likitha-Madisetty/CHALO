@@ -63,12 +63,15 @@ class BusOut(BaseModel):
     total_seats: int
     available_seats: int
     created_at: datetime
+    sold_seats: list[str] = Field(default_factory=list)
+    held_seats: list[str] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
 
 class HoldCreate(BaseModel):
     seats_count: Annotated[int, Field(gt=0, le=200)]
+    seat_numbers: list[Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,3}[1-4]$")]] | None = None
 
 
 class HoldOut(BaseModel):
@@ -82,10 +85,21 @@ class HoldOut(BaseModel):
     route_name: str
     origin: str
     destination: str
+    seat_numbers: list[str] = Field(default_factory=list)
+
+
+class PassengerDetails(BaseModel):
+    seat_number: Annotated[str, StringConstraints(pattern=r"^[A-Z]{1,3}[1-4]$")]
+    full_name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    age: Annotated[int, Field(ge=1, le=120)]
+    category: Literal["General", "Female", "Senior"]
 
 
 class ConfirmRequest(BaseModel):
     idempotency_key: Annotated[str | None, StringConstraints(min_length=1, max_length=100)] = None
+    contact_email: EmailStr | None = None
+    contact_mobile: Annotated[str, StringConstraints(pattern=r"^\+?[0-9]{8,15}$")] | None = None
+    passengers: list[PassengerDetails] | None = None
 
 
 class CancelBookingRequest(BaseModel):
@@ -104,8 +118,13 @@ class BookingOut(BaseModel):
     origin: str
     destination: str
     route_name: str
+    bus_type: str
+    departure_time: datetime
     total_fare: float
     seat_numbers: list[str]
+    contact_email: EmailStr | None = None
+    contact_mobile: str | None = None
+    passengers: list[PassengerDetails] = Field(default_factory=list)
     cancellation_reason: str | None = None
     cancellation_fee: float | None = None
     refund_amount: float | None = None
