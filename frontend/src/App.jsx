@@ -4,6 +4,7 @@ import { authApi, bookingApi, busApi, getErrorMessage } from "./api.js";
 import { formatPnr } from "./bookingUtils.js";
 import { ChaloBusMark } from "./components/ChaloLogo.jsx";
 import AuthPage from "./components/AuthPage.jsx";
+import WelcomeJourneyOverlay from "./components/WelcomeJourneyOverlay.jsx";
 import Navbar from "./components/Navbar.jsx";
 import HeroBanner from "./components/HeroBanner.jsx";
 import BusCard from "./components/BusCard.jsx";
@@ -39,6 +40,7 @@ export default function App() {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem("chalo_user") || "null"); } catch { return null; }
   });
+  const [showWelcomeOverlay, setShowWelcomeOverlay] = useState(false);
   const [page, setPage] = useState("browse");
   const [buses, setBuses] = useState([]);
   const [holds, setHolds] = useState([]);
@@ -126,7 +128,7 @@ export default function App() {
     localStorage.setItem("chalo_user", JSON.stringify(signedIn));
     setUser(signedIn);
     setPage("browse");
-    notify(`Welcome${signedIn?.name ? `, ${signedIn.name.split(" ")[0]}` : ""}! Let's find your next ride.`);
+    setShowWelcomeOverlay(true);
   }
 
   async function handleAuth(mode, values) {
@@ -275,6 +277,7 @@ export default function App() {
       {showCreate && <CreateBusModal onClose={() => setShowCreate(false)} onSubmit={createRoute} />}
       <ActiveHoldBanner holds={holds} onResume={resumeHold} onRelease={cancelHold} onRefresh={refreshAll} />
       <Toast toast={toast} onClose={() => setToast(null)} />
+      {showWelcomeOverlay && <WelcomeJourneyOverlay userName={user?.name} onComplete={() => setShowWelcomeOverlay(false)} />}
     </div>
   );
 }
