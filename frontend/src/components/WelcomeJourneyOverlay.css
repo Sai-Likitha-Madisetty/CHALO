@@ -1,0 +1,444 @@
+.welcome-journey {
+  position: fixed;
+  z-index: 110;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  overflow-x: hidden;
+  color: #f7f8ff;
+  background:
+    radial-gradient(ellipse at 50% 77%, #23365a 0, transparent 44%),
+    radial-gradient(ellipse at 82% 18%, #3b263c 0, transparent 34%),
+    linear-gradient(145deg, #0b132b 0%, #111c3a 58%, #10172c 100%);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .36s ease, transform .36s ease;
+}
+
+.welcome-journey::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.welcome-journey::after {
+  background: linear-gradient(180deg, #080f220d 0%, transparent 58%, #080f2266 100%);
+}
+
+.welcome-journey.is-leaving {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.welcome-journey__shell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(1120px, calc(100% - 64px));
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  flex-direction: column;
+}
+
+.welcome-journey__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: max(28px, env(safe-area-inset-top));
+}
+
+.welcome-journey__wordmark {
+  color: #fff;
+  font: 850 16px/1 "Plus Jakarta Sans", Inter, sans-serif;
+  font-style: italic;
+  letter-spacing: -.8px;
+}
+
+.welcome-journey__wordmark > span {
+  color: #ff8b45;
+}
+
+.welcome-journey__wordmark small {
+  display: block;
+  margin-top: 7px;
+  color: #8e9bb5;
+  font: 700 7px/1 Inter, sans-serif;
+  font-style: normal;
+  letter-spacing: 1.45px;
+}
+
+.welcome-journey__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #ffffff24;
+  border-radius: 999px;
+  color: #c5cee0;
+  background: #ffffff08;
+  font: 600 11px Inter, sans-serif;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+
+.welcome-journey__skip:hover {
+  border-color: #ff9a5d77;
+  color: #fff;
+  background: #ff6a2a20;
+}
+
+.welcome-journey__skip:focus-visible {
+  outline: 2px solid #ffb56e;
+  outline-offset: 3px;
+}
+
+.welcome-journey__skip span {
+  color: #ffb56e;
+  font-size: 14px;
+}
+
+.welcome-journey__main {
+  position: absolute;
+  top: clamp(98px, 13vh, 138px);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-direction: column;
+  padding: 0;
+}
+
+.welcome-journey__copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.welcome-journey__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 15px;
+  color: #f1b176;
+  font: 750 9px Inter, sans-serif;
+  letter-spacing: 1.9px;
+}
+
+.welcome-journey__copy h1 {
+  margin: 0;
+  color: #fbfcff;
+  font: 780 clamp(34px, 5vw, 54px)/1.08 "Plus Jakarta Sans", Inter, sans-serif;
+  letter-spacing: -2.2px;
+  text-wrap: balance;
+}
+
+.welcome-journey__copy h1 span {
+  color: #ff9b58;
+  text-shadow: 0 4px 30px #ff702a35;
+}
+
+.welcome-journey__subtitle {
+  margin: 12px 0 0;
+  color: #a7b3c9;
+  font: 400 clamp(12px, 1.4vw, 14px)/1.5 Inter, sans-serif;
+  letter-spacing: .1px;
+}
+
+.welcome-journey__scene {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-scene__landscape {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.welcome-scene__coach {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100vw;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.welcome-parallax--far {
+  animation: welcome-hill-drift 12s ease-in-out infinite alternate;
+}
+
+.welcome-tree {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: welcome-tree-sway 4.8s ease-in-out infinite;
+}
+
+.welcome-tree--two {
+  animation-delay: -2.3s;
+  animation-duration: 5.7s;
+}
+
+.welcome-breeze {
+  fill: none;
+  stroke: #b7c8e3;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: .26;
+  animation: welcome-breeze-drift 4.2s ease-in-out infinite alternate;
+}
+
+.welcome-road-lights {
+  fill: #ffd893;
+  opacity: .5;
+}
+
+.welcome-lane-glow {
+  fill: none;
+  stroke: #ffc576;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: .23;
+  filter: drop-shadow(0 0 5px #ffb457);
+}
+
+.welcome-coach-travel {
+  transform-box: view-box;
+  animation: welcome-drive 5s linear both;
+}
+
+.welcome-coach {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: welcome-coach-bounce .9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 13px 15px #03081666);
+}
+
+.welcome-wheel-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: welcome-wheel-spin 1.6s linear infinite;
+}
+
+.welcome-passenger {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: welcome-passenger-bob 1.25s ease-in-out infinite;
+}
+
+.welcome-passenger:nth-of-type(2) {
+  animation-delay: -.3s;
+}
+
+.welcome-passenger:nth-of-type(3) {
+  animation-delay: -.55s;
+}
+
+.welcome-passenger:nth-of-type(4) {
+  animation-delay: -.8s;
+}
+
+.welcome-wave {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: welcome-wave 1.5s ease-in-out infinite alternate;
+}
+
+.welcome-journey__progress {
+  width: min(280px, 72vw);
+  margin: 22px auto 0;
+  text-align: center;
+}
+
+.welcome-journey__progress-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff20;
+  box-shadow: 0 0 14px #ff7b3740;
+}
+
+.welcome-journey__progress-track span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff6b2b, #ffbd68);
+  box-shadow: 0 0 10px #ff8b45a8;
+  animation: welcome-progress 4.64s cubic-bezier(.15, .55, .25, 1) forwards;
+}
+
+.welcome-journey__progress p {
+  margin: 10px 0 0;
+  color: #8997b1;
+  font: 600 9px Inter, sans-serif;
+  letter-spacing: .45px;
+}
+
+.welcome-journey.reduce-motion *,
+.welcome-journey.reduce-motion *::before,
+.welcome-journey.reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+.welcome-journey.reduce-motion {
+  transition-duration: .14s;
+}
+
+.welcome-journey.reduce-motion .welcome-coach-travel {
+  translate: 0 0 !important;
+  animation: none !important;
+}
+
+@keyframes welcome-progress {
+  to { width: 100%; }
+}
+
+@keyframes welcome-coach-bounce {
+  from { translate: 0 0; }
+  to { translate: 0 -2px; }
+}
+
+@keyframes welcome-drive {
+  from { translate: -72% 0; }
+  to { translate: 100% 0; }
+}
+
+@keyframes welcome-wheel-spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes welcome-passenger-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}
+
+@keyframes welcome-wave {
+  from { rotate: -8deg; }
+  to { rotate: 9deg; }
+}
+
+@keyframes welcome-tree-sway {
+  0%, 100% { rotate: -1deg; }
+  50% { rotate: 1.5deg; }
+}
+
+@keyframes welcome-hill-drift {
+  from { translate: 0 0; }
+  to { translate: 7px 0; }
+}
+
+@keyframes welcome-breeze-drift {
+  from { translate: -10px 0; opacity: .14; }
+  to { translate: 12px -4px; opacity: .32; }
+}
+
+@media (max-width: 600px) {
+  .welcome-journey__shell {
+    width: calc(100% - 32px);
+  }
+
+  .welcome-journey__header {
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+
+  .welcome-journey__wordmark {
+    font-size: 14px;
+  }
+
+  .welcome-journey__wordmark small {
+    margin-top: 5px;
+    font-size: 6px;
+  }
+
+  .welcome-journey__skip {
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+
+  .welcome-journey__main {
+    top: clamp(98px, 13vh, 138px);
+  }
+
+  .welcome-journey__eyebrow {
+    margin-bottom: 12px;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .welcome-journey__copy h1 {
+    font-size: clamp(31px, 8.5vw, 42px);
+    letter-spacing: -1.6px;
+  }
+
+  .welcome-journey__subtitle {
+    margin-top: 9px;
+    font-size: 12px;
+  }
+
+  .welcome-journey__progress {
+    width: min(260px, 78vw);
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 390px) {
+  .welcome-journey__shell {
+    width: calc(100% - 28px);
+  }
+}
+
+@media (max-height: 680px) {
+  .welcome-journey__main {
+    top: clamp(92px, 13vh, 118px);
+  }
+
+  .welcome-journey__copy h1 {
+    font-size: clamp(30px, 4.5vw, 46px);
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 760px) {
+  .welcome-scene__coach {
+    left: 50%;
+    width: min(100vw, 1050px);
+    transform: translateX(-50%);
+  }
+}
+
+@media (min-width: 1800px) and (max-height: 760px) {
+  .welcome-coach-travel {
+    animation-name: welcome-drive-wide;
+  }
+
+  @keyframes welcome-drive-wide {
+    from { translate: calc(-50vw + 261px) 0; }
+    to { translate: calc(50vw - 246px) 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-journey,
+  .welcome-journey * {
+    scroll-behavior: auto !important;
+  }
+}
