@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  BusFront,
   Check,
   CheckCircle2,
   Clock3,
@@ -12,8 +11,25 @@ import {
 } from "lucide-react";
 import { formatPnr, getArrivalTime, getRouteDuration, getTime, getTravelDate, seatLabel } from "../bookingUtils.js";
 import { getErrorMessage } from "../api.js";
+import "./SeatLayouts.css";
 
-const currency = new Intl.NumberFormat("en-IN");
+const currency = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+const PROMO_CODES = new Set(["STUDENT10", "FIRSTCHALO", "WEEKEND20"]);
+
+function roundMoney(amount) {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+function getPromoDiscount(code, price, seatCount) {
+  const baseFare = price * seatCount;
+  if (code === "STUDENT10") {
+    const discountedPrice = roundMoney(price * 0.9);
+    return seatCount * (price - discountedPrice);
+  }
+  if (code === "FIRSTCHALO") return Math.min(baseFare, 150);
+  if (code === "WEEKEND20") return Math.min(baseFare, 200, roundMoney(baseFare * 0.15));
+  return 0;
+}
 
 function getRemainingSeconds(expiresAt) {
   if (!expiresAt) return 0;
@@ -22,6 +38,37 @@ function getRemainingSeconds(expiresAt) {
 
 function money(amount) {
   return `₹${currency.format(Number(amount) || 0)}`;
+}
+
+function hasAcademicEmail(email) {
+  const normalized = String(email || "").trim().toLowerCase();
+  const separator = normalized.lastIndexOf("@");
+  if (separator <= 0) return false;
+  const domain = normalized.slice(separator + 1);
+  const genericProviders = new Set([
+    "gmail.com",
+    "googlemail.com",
+    "yahoo.com",
+    "yahoo.co.in",
+    "outlook.com",
+    "outlook.live.com",
+    "hotmail.com",
+    "hotmail.co.uk",
+  ]);
+  return !genericProviders.has(domain)
+    && [".edu", ".ac.in", ".edu.in", ".res.in"].some((suffix) => domain.endsWith(suffix));
+}
+
+function isValidCollegeName(name) {
+  const normalized = name.trim();
+  const letters = normalized.match(/[A-Za-z]/g) || [];
+  return /^[A-Za-z][A-Za-z .&'()-]{2,179}$/.test(normalized)
+    && letters.length >= 4
+    && /[aeiou]/i.test(normalized);
+}
+
+function isValidStudentId(value) {
+  return /^(?=.*[a-z])(?=.*\d)[a-z\d]{6,15}$/i.test(value.trim());
 }
 
 function createPassenger(name = "") {
@@ -40,7 +87,9 @@ function isValidAge(value) {
   return /^\d{1,3}$/.test(String(value)) && Number(value) >= 1 && Number(value) <= 150;
 }
 
-function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle, price }) {
+function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle, price, layout }) {
+  const sleeperLayout = layout === "sleeper";
+  const semiSleeperLayout = layout === "semi-sleeper";
   function renderSeat(seat) {
     const isSold = soldSeats.has(seat.label);
     const isHeld = heldSeats.has(seat.label);
@@ -52,12 +101,14 @@ function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle,
       <button
         key={seat.label}
         type="button"
-        className={`seat-tile ${status}`}
+        className={`seat-tile ${status} ${sleeperLayout ? "sleeper-berth" : semiSleeperLayout ? "semi-sleeper-seat" : "chair-seat"}`}
         disabled={isSold || isHeld}
         aria-pressed={isSelected}
         aria-label={`${seat.label}, ${statusLabel}`}
         onClick={() => onToggle(seat.label)}
       >
+        {sleeperLayout && <i className="seat-berth-pillow" aria-hidden="true" />}
+        {semiSleeperLayout && <i className="seat-footrest" aria-hidden="true" />}
         <span>{seat.label}</span>
         <small>{statusLabel}</small>
       </button>
@@ -65,8 +116,9 @@ function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle,
   }
 
   const rows = [];
-  for (let index = 0; index < seats.length; index += 4) {
-    rows.push(seats.slice(index, index + 4));
+  const rowSize = sleeperLayout ? 2 : 4;
+  for (let index = 0; index < seats.length; index += rowSize) {
+    rows.push(seats.slice(index, index + rowSize));
   }
 
   return (
@@ -77,17 +129,19 @@ function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle,
       </div>
       {seats.length ? (
         <>
-          <div className="seat-driver"><BusFront size={16} /> FRONT</div>
-          <div className="seat-grid">
+          {!sleeperLayout && <div className="seat-driver"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /><path d="M12 14v6m-2-9-5-3m9 3 5-3" /></svg>DRIVER</div>}
+          <div className={`seat-grid ${sleeperLayout ? "sleeper-seat-grid" : "seater-seat-grid"}`}>
             {rows.map((row, rowIndex) => (
               <div className="seat-row" key={`${title}-${rowIndex}`}>
-                {[0, 1].map((column) => row[column]
-                  ? renderSeat(row[column])
-                  : <span className="seat-empty" key={`${rowIndex}-left-${column}`} />)}
-                <span className="seat-aisle" aria-hidden="true" />
-                {[2, 3].map((column) => row[column]
-                  ? renderSeat(row[column])
-                  : <span className="seat-empty" key={`${rowIndex}-right-${column}`} />)}
+                {sleeperLayout
+                  ? <>{row.map(renderSeat)}{row.length === 1 && <span className="seat-empty" key={`${rowIndex}-sleeper-empty`} />}</>
+                  : <>{[0, 1].map((column) => row[column]
+                    ? renderSeat(row[column])
+                    : <span className="seat-empty" key={`${rowIndex}-left-${column}`} />)}
+                    <span className="seat-aisle" aria-hidden="true" />
+                    {[2, 3].map((column) => row[column]
+                      ? renderSeat(row[column])
+                      : <span className="seat-empty" key={`${rowIndex}-right-${column}`} />)}</>}
               </div>
             ))}
           </div>
@@ -99,7 +153,20 @@ function SeatDeck({ title, seats, selectedSeats, soldSeats, heldSeats, onToggle,
   );
 }
 
-export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm, onCancel, notify }) {
+export default function HoldModal({
+  bus,
+  user,
+  promoCode,
+  firstRideEligibilityKnown = false,
+  firstRideEligible = false,
+  onApplyPromo,
+  onClose,
+  onCreateHold,
+  onConfirm,
+  onCancel,
+  onResetStudentVerification,
+  notify,
+}) {
   const existingHold = bus.activeHold || null;
   const [selectedSeats, setSelectedSeats] = useState(() => existingHold?.seat_numbers || []);
   const [hold, setHold] = useState(existingHold);
@@ -109,6 +176,13 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
   const [confirmed, setConfirmed] = useState(null);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const [promoInput, setPromoInput] = useState(() => promoCode || "");
+  const [promoError, setPromoError] = useState("");
+  const [collegeName, setCollegeName] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [graduationYear, setGraduationYear] = useState("");
+  const [studentConfirmed, setStudentConfirmed] = useState(false);
+  const [resettingStudent, setResettingStudent] = useState(false);
   const [contact, setContact] = useState(() => ({
     email: user?.email || "",
     mobile: user?.mobile || "",
@@ -125,7 +199,10 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
   );
 
   const totalSeats = Math.max(0, Number(bus.total_seats) || 0);
-  const lowerCount = Math.min(totalSeats, Math.ceil(totalSeats / 8) * 4);
+  const busType = (bus.bus_type || "").toLowerCase();
+  const semiSleeperLayout = busType.includes("semi") && busType.includes("sleeper");
+  const sleeperLayout = busType.includes("sleeper") && !semiSleeperLayout;
+  const lowerCount = sleeperLayout ? Math.ceil(totalSeats / 2) : 0;
   const allSeats = useMemo(
     () => Array.from({ length: totalSeats }, (_, index) => ({
       label: seatLabel(index),
@@ -140,8 +217,23 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
     (first, second) => (seatOrder.get(first) ?? Number.MAX_SAFE_INTEGER)
       - (seatOrder.get(second) ?? Number.MAX_SAFE_INTEGER),
   );
+  const studentEmailVerified = hasAcademicEmail(contact.email) || hasAcademicEmail(user?.email);
+  const studentFormVerified = Boolean(
+    isValidCollegeName(collegeName)
+    && isValidStudentId(studentId)
+    && Number(graduationYear) >= 2025
+    && Number(graduationYear) <= 2030
+    && studentConfirmed,
+  );
+  const studentVerified = Boolean(user?.student_verified || studentEmailVerified || studentFormVerified);
+  const firstRidePromoBlocked = promoCode === "FIRSTCHALO" && (!firstRideEligibilityKnown || !firstRideEligible);
+  const appliedPromoCode = (promoCode === "STUDENT10" && !studentVerified) || firstRidePromoBlocked ? "" : promoCode;
+  const showStudentVerification = promoCode === "STUDENT10"
+    || promoInput.trim().toUpperCase() === "STUDENT10";
   const price = Number(bus.price_inr ?? bus.price) || 0;
-  const totalFare = sortedSelectedSeats.length * price;
+  const baseFare = sortedSelectedSeats.length * price;
+  const discountSavings = getPromoDiscount(appliedPromoCode, price, sortedSelectedSeats.length);
+  const totalFare = Math.max(0, baseFare - discountSavings);
   const soldSeats = new Set(bus.sold_seats || []);
   const heldSeats = new Set(bus.held_seats || []);
   const routeName = bus.route_name || `${bus.origin || "Origin"} → ${bus.destination || "Destination"}`;
@@ -201,10 +293,60 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
 
   function updateContact(field, value) {
     setContact((current) => ({ ...current, [field]: value }));
+    setPromoError("");
     setFieldErrors((current) => ({
       ...current,
       [field]: field === "mobile" && !isValidMobile(value) ? "Invalid mobile number" : "",
     }));
+  }
+
+  function applyPromo(code = promoInput) {
+    const normalizedCode = code.trim().toUpperCase();
+    if (!PROMO_CODES.has(normalizedCode)) {
+      setPromoError("Enter STUDENT10, FIRSTCHALO, or WEEKEND20.");
+      return;
+    }
+    if (normalizedCode === "FIRSTCHALO") {
+      if (!firstRideEligibilityKnown) {
+        setPromoError("Sign in and load your confirmed booking history before applying FIRSTCHALO.");
+        return;
+      }
+      if (!firstRideEligible) {
+        setPromoError("FIRSTCHALO is valid only on your first confirmed ride.");
+        return;
+      }
+    }
+    if (normalizedCode === "STUDENT10" && !studentVerified) {
+      setPromoInput(normalizedCode);
+      setPromoError("Use an academic email or enter a valid college name, 6–15 character student ID, graduation year (2025–2030), and confirm your ID.");
+      return;
+    }
+    setPromoError("");
+    setPromoInput(normalizedCode);
+    onApplyPromo(normalizedCode);
+  }
+
+  function removePromo() {
+    setPromoError("");
+    setPromoInput("");
+    onApplyPromo("");
+  }
+
+  async function resetStudentVerification() {
+    setResettingStudent(true);
+    setPromoError("");
+    try {
+      if (user?.student_verified) await onResetStudentVerification();
+      setCollegeName("");
+      setStudentId("");
+      setGraduationYear("");
+      setStudentConfirmed(false);
+      setPromoInput("STUDENT10");
+    } catch (resetError) {
+      setPromoError(getErrorMessage(resetError));
+    } finally {
+      setResettingStudent(false);
+    }
   }
 
   function updatePassenger(seat, field, value) {
@@ -277,6 +419,15 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
     setError("");
     try {
       const booking = await onConfirm(hold.id, idempotencyKey, {
+        ...(appliedPromoCode ? { promo_code: appliedPromoCode } : {}),
+        ...(appliedPromoCode === "STUDENT10" && studentFormVerified
+          ? {
+            student_college_name: collegeName.trim(),
+            student_id: studentId.trim(),
+            student_graduation_year: Number(graduationYear),
+            student_enrollment_confirmed: true,
+          }
+          : {}),
         contact_email: contact.email.trim(),
         contact_mobile: `${contact.mobile.trim().startsWith("+") ? "+" : ""}${contact.mobile.replace(/\D/g, "")}`,
         passengers: sortedSelectedSeats.map((seat) => ({
@@ -353,10 +504,12 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
               <p>{travelDate} <span>·</span> {departure} – {arrival} <span>·</span> {durationLabel}</p>
             </header>
             <div className="booking-scroll-content">
-              <div className="seat-decks">
-                <SeatDeck title="Lower Deck" seats={lowerSeats} selectedSeats={selectedSeats} soldSeats={soldSeats} heldSeats={heldSeats} onToggle={toggleSeat} price={price} />
-                <SeatDeck title="Upper Deck" seats={upperSeats} selectedSeats={selectedSeats} soldSeats={soldSeats} heldSeats={heldSeats} onToggle={toggleSeat} price={price} />
-              </div>
+              {sleeperLayout
+                ? <div className="seat-decks sleeper-seat-decks">
+                  <SeatDeck title="Lower Deck" seats={lowerSeats} selectedSeats={selectedSeats} soldSeats={soldSeats} heldSeats={heldSeats} onToggle={toggleSeat} price={price} layout="sleeper" />
+                  <SeatDeck title="Upper Deck" seats={upperSeats} selectedSeats={selectedSeats} soldSeats={soldSeats} heldSeats={heldSeats} onToggle={toggleSeat} price={price} layout="sleeper" />
+                </div>
+                : <SeatDeck title={semiSleeperLayout ? "Reclining coach seating" : "Coach seating"} seats={allSeats} selectedSeats={selectedSeats} soldSeats={soldSeats} heldSeats={heldSeats} onToggle={toggleSeat} price={price} layout={semiSleeperLayout ? "semi-sleeper" : "seater"} />}
               <div className="seat-legend">
                 <span><i className="available-dot" />Available</span>
                 <span><i className="selected-dot" />Selected</span>
@@ -365,8 +518,14 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
               </div>
               <div className="seat-selection-summary">
                 <div><span>Selected seats</span><strong>{sortedSelectedSeats.length ? sortedSelectedSeats.join(", ") : "None yet"}</strong></div>
-                <div><span>Ticket total</span><strong>{money(totalFare)}</strong></div>
+                <div><span>Ticket total</span><strong>{money(baseFare)}</strong></div>
+                {appliedPromoCode && <div className="student-fare-saving"><span>{appliedPromoCode} · discount</span><strong>−{money(discountSavings)}</strong></div>}
+                <div><span>Total payable</span><strong>{money(totalFare)}</strong></div>
               </div>
+              <button type="button" className={`booking-student-pass ${appliedPromoCode === "STUDENT10" ? "applied" : ""}`} onClick={() => appliedPromoCode === "STUDENT10" ? removePromo() : applyPromo("STUDENT10")}>
+                {appliedPromoCode === "STUDENT10" ? "Student Pass applied · Remove" : "Apply Student Pass (STUDENT10) · Save 10%"}
+              </button>
+              {promoError && <p className="promo-error" role="alert">{promoError}</p>}
               {error && <div className="booking-error" role="alert">{error}</div>}
             </div>
             <footer className="booking-actions">
@@ -458,7 +617,37 @@ export default function HoldModal({ bus, user, onClose, onCreateHold, onConfirm,
                 {sortedSelectedSeats.map((seat) => (
                   <div className="fare-line" key={seat}><span>Seat {seat}</span><span>{money(price)}</span></div>
                 ))}
+                {appliedPromoCode && <div className="promo-applied-badge"><CheckCircle2 size={14} /><span>{appliedPromoCode} applied — Saved {money(discountSavings)}</span><button type="button" onClick={removePromo}>Remove</button></div>}
+                {promoCode === "STUDENT10" && !studentVerified && <div className="promo-verification-pending"><span>STUDENT10 selected · verification required to apply</span><button type="button" onClick={removePromo}>Remove</button></div>}
+                {promoCode === "FIRSTCHALO" && firstRidePromoBlocked && <div className="promo-verification-pending"><span>{firstRideEligibilityKnown ? "FIRSTCHALO is valid only on your first confirmed ride." : "Checking your booking history before applying FIRSTCHALO."}</span><button type="button" onClick={removePromo}>Remove</button></div>}
+                <div className="fare-line"><span>Original fare</span><span>{money(baseFare)}</span></div>
+                {appliedPromoCode && <div className="fare-line promo-discount-line"><span>Discount · {appliedPromoCode}</span><span>−{money(discountSavings)}</span></div>}
                 <div className="fare-total"><span>Total payable</span><strong>{money(totalFare)}</strong></div>
+                <form className="promo-entry" onSubmit={(event) => { event.preventDefault(); applyPromo(); }}>
+                  <label className="visually-hidden" htmlFor="booking-promo-code">Promo code</label>
+                  <input id="booking-promo-code" value={promoInput} onChange={(event) => { setPromoInput(event.target.value); setPromoError(""); }} placeholder="Enter promo code" autoComplete="off" />
+                  <button type="submit" className="promo-apply-button">Apply</button>
+                </form>
+                <button type="button" className="promo-quick-chip" onClick={() => applyPromo("STUDENT10")}>
+                  Apply STUDENT10 (10% OFF)
+                </button>
+                {studentVerified && <div className="student-verified-badge" role="status"><CheckCircle2 size={14} /> Student verified</div>}
+                {showStudentVerification && <div className="student-verification-fields">
+                  <strong>Student verification</strong>
+                  {studentVerified
+                    ? <>
+                      <p className="student-email-verified">Student Pass verification is complete for this account.</p>
+                      <button type="button" className="student-verification-reset" disabled={resettingStudent} onClick={resetStudentVerification}>{resettingStudent ? "Resetting…" : "Reset / Re-verify"}</button>
+                    </>
+                    : <>
+                      <p>Use an academic email (.edu, .ac.in, .edu.in, or .res.in), or verify your college ID below.</p>
+                      <label>College / University Name<input value={collegeName} onChange={(event) => { setCollegeName(event.target.value); setPromoError(""); }} autoComplete="organization" /></label>
+                      <label>Student Roll / ID Number<input value={studentId} onChange={(event) => { setStudentId(event.target.value); setPromoError(""); }} placeholder="6–15 letters and numbers" autoComplete="off" /></label>
+                      <label>Graduation Year<select value={graduationYear} onChange={(event) => { setGraduationYear(event.target.value); setPromoError(""); }}><option value="">Select year</option>{[2025, 2026, 2027, 2028, 2029, 2030].map((year) => <option key={year} value={year}>{year}</option>)}</select></label>
+                      <label className="student-confirmation"><input type="checkbox" checked={studentConfirmed} onChange={(event) => { setStudentConfirmed(event.target.checked); setPromoError(""); }} /><span>I confirm I am an enrolled college student</span></label>
+                    </>}
+                </div>}
+                {promoError && <p className="promo-error" role="alert">{promoError}</p>}
               </section>
               <section className="review-section review-passengers">
                 <h3>Contact & passengers</h3>

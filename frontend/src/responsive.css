@@ -102,8 +102,24 @@ main,
   line-height: 1.35;
 }
 
-.ticket-status-cancelled,
+.ticket-status-cancelled {
+  max-width: 260px;
+  align-items: flex-start;
+  color: #b91c1c;
+  line-height: 1.35;
+}
+
+.ticket-status-completed {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
 .verified-key.cancelled-detail {
+  color: #64748b;
+}
+
+.route-preview h3 .preview-placeholder {
   color: #64748b;
 }
 
@@ -284,6 +300,7 @@ main,
   .release-button,
   .text-button,
   .cancel-ticket,
+  .rate-ride-ticket,
   .copy-reference {
     min-height: 44px;
   }
@@ -673,6 +690,7 @@ main,
   }
 
   .cancel-ticket,
+  .rate-ride-ticket,
   .copy-reference {
     min-height: 44px;
   }
@@ -1753,6 +1771,231 @@ main,
   font: 800 16px "Plus Jakarta Sans";
 }
 
+.promo-applied-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px 9px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  background: #f0fdf4;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.student-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 8px 0;
+  color: #166534;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.promo-applied-badge > svg {
+  flex: none;
+}
+
+.promo-applied-badge > span {
+  flex: 1;
+}
+
+.promo-applied-badge > button {
+  flex: none;
+  border: 0;
+  padding: 3px 4px;
+  color: #15803d;
+  background: transparent;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.promo-discount-line {
+  color: #15803d;
+  font-weight: 650;
+}
+
+.promo-entry {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.promo-entry input {
+  min-width: 0;
+  min-height: 36px;
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 0 10px;
+  color: #1e293b;
+  background: #fff;
+  font: 650 9px "JetBrains Mono", monospace;
+  text-transform: uppercase;
+}
+
+.promo-entry input:focus {
+  border-color: #c64f2d;
+  outline: 2px solid #c64f2d24;
+}
+
+.promo-apply-button {
+  min-width: 62px;
+  border: 0;
+  border-radius: 7px;
+  padding: 0 12px;
+  color: #fff;
+  background: #c64f2d;
+  font: 750 9px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+}
+
+.promo-apply-button:hover {
+  background: #a93c20;
+}
+
+.promo-quick-chip {
+  min-height: 30px;
+  margin-top: 8px;
+  border: 1px solid #f0c08e;
+  border-radius: 999px;
+  padding: 0 10px;
+  color: #a94724;
+  background: #fff7ed;
+  font: 750 8px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+}
+
+.promo-quick-chip:hover {
+  border-color: #d66b44;
+  background: #fff1e6;
+}
+
+.promo-error {
+  margin: 6px 0 0;
+  color: #b91c1c;
+  font-size: 8px;
+}
+
+.promo-verification-pending {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 9px;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  color: #92400e;
+  background: #fffbeb;
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.promo-verification-pending button {
+  flex: none;
+  border: 0;
+  padding: 3px 4px;
+  color: #92400e;
+  background: transparent;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.student-verification-fields {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.student-verification-fields > strong {
+  color: #334155;
+  font-size: 9px;
+}
+
+.student-verification-fields > p {
+  margin: 0;
+  color: #64748b;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.student-verification-fields > label:not(.student-confirmation) {
+  display: grid;
+  gap: 4px;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 650;
+}
+
+.student-verification-fields > label:not(.student-confirmation) input,
+.student-verification-fields > label:not(.student-confirmation) select {
+  min-width: 0;
+  min-height: 33px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 8px;
+  color: #1e293b;
+  background: #fff;
+  font-size: 9px;
+}
+
+.student-verification-fields .student-confirmation {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #334155;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.student-verification-fields .student-confirmation input {
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: #15803d;
+}
+
+.student-email-verified {
+  color: #166534 !important;
+  font-weight: 650;
+}
+
+.student-verification-reset {
+  justify-self: start;
+  border: 0;
+  padding: 2px 0;
+  color: #92400e;
+  background: transparent;
+  font-size: 8px;
+  font-weight: 750;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.student-verification-reset:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .review-passengers > p {
   margin: -4px 0 8px;
   color: #64748b;
@@ -2112,6 +2355,84 @@ main,
 
 .print-ticket:hover {
   color: #0f172a;
+}
+
+.rate-ride-ticket {
+  min-height: 30px;
+  border: 1px solid #d97706;
+  border-radius: 7px;
+  padding: 0 10px;
+  color: #92400e;
+  background: #fffbeb;
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.rate-ride-ticket:hover {
+  background: #fef3c7;
+}
+
+.cancel-ticket.past-trip-cancel {
+  opacity: .4;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.route-departure-date {
+  display: block;
+  margin: 2px 0;
+  color: #64748b;
+  font-size: 8px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.date-filter-control {
+  position: relative;
+  flex: 1;
+  min-width: 155px;
+}
+
+.date-filter-control .search-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.date-filter-control .search-field input[type="date"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.date-filter-clear {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  border: 0;
+  padding: 2px 4px;
+  color: #64748b;
+  background: transparent;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.date-filter-clear:hover {
+  color: #b45309;
+}
+
+.feedback-submitted-pill {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  padding: 0 9px;
+  color: #166534;
+  background: #f0fdf4;
+  font-size: 8px;
+  font-weight: 750;
+  white-space: nowrap;
 }
 
 @media (max-width: 600px) {

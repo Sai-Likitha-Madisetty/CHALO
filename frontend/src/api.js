@@ -37,6 +37,8 @@ export function normalizeList(payload) {
 export const authApi = {
   login: (credentials) => api.post("/api/auth/login", credentials),
   register: (details) => api.post("/api/auth/register", details),
+  me: () => api.get("/api/auth/me").then((response) => response.data),
+  resetStudentVerification: () => api.post("/api/auth/student-verification/reset").then((response) => response.data),
   requestPasswordReset: (details) => api.post("/api/auth/forgot-password", details),
   resetPassword: (details) => api.post("/api/auth/reset-password", details),
 };
@@ -50,6 +52,13 @@ export const busApi = {
     return api.post(`/api/buses/${busId}/hold`, payload).then((response) => response.data);
   },
   create: (details) => api.post("/api/buses", details).then((response) => response.data),
+};
+
+export const operatorApi = {
+  buses: async () => normalizeList((await api.get("/api/operator/buses")).data).map(normalizeBus),
+  createBus: (details) => api.post("/api/operator/buses", details).then((response) => response.data),
+  manifest: (busId) => api.get(`/api/operator/buses/${busId}/bookings`).then((response) => response.data),
+  updateBus: (busId, details) => api.patch(`/api/operator/buses/${busId}`, details).then((response) => response.data),
 };
 
 export const bookingApi = {
@@ -72,6 +81,11 @@ export const bookingApi = {
   },
   cancelHold: (holdId) => api.post(`/api/holds/${holdId}/cancel`).then((response) => response.data),
   cancelBooking: (bookingId, reason) => api.post(`/api/bookings/${bookingId}/cancel`, { reason }).then((response) => response.data),
+  submitFeedback: (bookingId, details) => api.post(`/api/bookings/${bookingId}/feedback`, details).then((response) => response.data),
+};
+
+export const assistantApi = {
+  ask: (message, role) => api.post("/api/assistant/ask", { message, role }).then((response) => response.data),
 };
 
 export default api;

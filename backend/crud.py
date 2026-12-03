@@ -6,7 +6,9 @@ from uuid import uuid4
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from models import Booking, BookingSeat, Bus, Hold, HoldSeat, User
+from models import Booking, BookingSeat, Bus, BusSeat, Hold, HoldSeat, RideFeedback, User
+
+OPERATOR_CANCELLATION_REASON = "Trip cancelled by operator"
 
 
 def utc_now() -> datetime:
@@ -86,6 +88,7 @@ def hold_payload(hold: Hold) -> dict:
 def booking_payload(booking: Booking) -> dict:
     bus = booking.bus
     cancellation = booking.cancellation
+    feedback = booking.feedback
     return {
         "id": booking.id,
         "hold_id": booking.hold_id,
@@ -95,12 +98,16 @@ def booking_payload(booking: Booking) -> dict:
         "idempotency_key": booking.idempotency_key,
         "status": booking.status,
         "confirmed_at": as_utc(booking.confirmed_at),
+        "bus_status": bus.status,
         "origin": bus.origin,
         "destination": bus.destination,
         "route_name": bus.route_name,
         "bus_type": bus.bus_type,
         "departure_time": as_utc(bus.departure_time),
-        "total_fare": float(bus.price_inr * booking.seats_count),
+        "total_fare": float(
+            (booking.fare_per_seat if booking.fare_per_seat is not None else bus.price_inr)
+            * booking.seats_count
+        ),
         "seat_numbers": [seat.seat_number for seat in booking.seat_assignments],
         "contact_email": booking.contact.email if booking.contact else None,
         "contact_mobile": booking.contact.mobile if booking.contact else None,
@@ -114,9 +121,28 @@ def booking_payload(booking: Booking) -> dict:
             for passenger in booking.passengers
         ],
         "cancellation_reason": cancellation.reason if cancellation else None,
+        "cancelled_by_operator": bool(
+            cancellation and cancellation.reason == OPERATOR_CANCELLATION_REASON
+        ),
         "cancellation_fee": cancellation.cancellation_fee if cancellation else None,
         "refund_amount": cancellation.refund_amount if cancellation else None,
         "cancelled_at": as_utc(cancellation.cancelled_at) if cancellation else None,
+        "feedback": ride_feedback_payload(feedback) if feedback else None,
+    }
+
+
+def ride_feedback_payload(feedback: RideFeedback) -> dict:
+    return {
+        "took_ride": feedback.took_ride,
+        "rating": feedback.rating,
+        "highlights": (
+            [tag.strip() for tag in feedback.highlights.split(",") if tag.strip()]
+            if feedback.highlights
+            else None
+        ),
+        "no_show_reason": feedback.no_show_reason,
+        "comment": feedback.comment,
+        "created_at": as_utc(feedback.created_at),
     }
 
 
@@ -145,6 +171,17 @@ def seat_index_from_label(label: str) -> int:
     if seat_label(seat_index) != label:
         raise ValueError("Invalid seat label")
     return seat_index
+
+
+def ensure_bus_seats(session: Session, bus: Bus) -> None:
+    existing = set(session.scalars(
+        select(BusSeat.seat_index).where(BusSeat.bus_id == bus.id)
+    ))
+    session.add_all(
+        BusSeat(bus_id=bus.id, seat_index=index, seat_number=seat_label(index))
+        for index in range(bus.total_seats)
+        if index not in existing
+    )
 
 
 def confirmed_seat_indices(session: Session, bus_id: str) -> set[int]:
@@ -237,7 +274,8 @@ def backfill_booking_seats(session: Session) -> None:
 
 
 def cancellation_amounts(booking: Booking) -> tuple[float, float, float]:
-    fare = (Decimal(str(booking.bus.price_inr)) * booking.seats_count).quantize(
+    fare_per_seat = booking.fare_per_seat if booking.fare_per_seat is not None else booking.bus.price_inr
+    fare = (Decimal(str(fare_per_seat)) * booking.seats_count).quantize(
         Decimal("0.01"),
         rounding=ROUND_HALF_UP,
     )
@@ -281,4 +319,15 @@ def new_id() -> str:
 
 
 def user_out(user: User) -> dict:
-    return {"id": user.id, "name": user.name, "email": user.email}
+    return {
+        "id": user.id,
+        "name": user.name,
+        "email": user.email,
+        "role": user.role or "customer",
+        "company_name": user.company_name,
+        "student_verified": bool(
+            user.student_verified
+            and user.student_verification_type
+            and user.student_verification_hash
+        ),
+    }

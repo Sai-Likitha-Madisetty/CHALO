@@ -1,0 +1,251 @@
+.sleeper-seat-decks .seat-deck {
+  background: linear-gradient(160deg, #fffdfa, #f8fafc);
+}
+
+.sleeper-seat-grid {
+  width: 100%;
+  max-width: 360px;
+}
+
+.sleeper-seat-grid .seat-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seat-tile.sleeper-berth {
+  position: relative;
+  display: grid;
+  min-height: 72px;
+  aspect-ratio: 1.8;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: 3px 5px;
+  border-radius: 9px;
+  padding: 8px;
+  box-shadow: inset 0 0 0 2px #ffffff90;
+}
+
+.seat-tile.sleeper-berth::after {
+  position: absolute;
+  inset: 3px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  content: "";
+  opacity: .25;
+  pointer-events: none;
+}
+
+.seat-tile.sleeper-berth .seat-berth-pillow {
+  z-index: 1;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  width: 25px;
+  height: 9px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: #ffffffa8;
+  justify-self: center;
+}
+
+.seat-tile.sleeper-berth > span:not(.seat-berth-pillow) {
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  font: 800 10px "JetBrains Mono";
+}
+
+.seat-tile.sleeper-berth > small {
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  font-size: 8px;
+}
+
+.seat-tile.chair-seat {
+  position: relative;
+  min-height: 52px;
+  border-radius: 9px 9px 6px 6px;
+  padding-top: 13px;
+  box-shadow: inset 0 0 0 2px #ffffff85;
+}
+
+.seat-tile.semi-sleeper-seat {
+  position: relative;
+  min-height: 62px;
+  border-radius: 11px 8px 8px 11px;
+  padding: 19px 13px 8px 4px;
+  box-shadow: inset 0 0 0 2px #ffffff85;
+}
+
+.seat-tile.semi-sleeper-seat::before {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 38%;
+  height: 10px;
+  border: 1px solid currentColor;
+  border-radius: 6px 3px 3px 3px;
+  content: "";
+  opacity: .62;
+  transform: translateX(-50%) rotate(-12deg);
+  transform-origin: left center;
+}
+
+.seat-tile.semi-sleeper-seat::after {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 54%;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  content: "";
+  opacity: .4;
+  transform: translateX(-50%);
+}
+
+.seat-tile.semi-sleeper-seat > span,
+.seat-tile.semi-sleeper-seat > small {
+  position: relative;
+  z-index: 1;
+}
+
+.seat-tile.semi-sleeper-seat .seat-footrest {
+  position: absolute;
+  right: 3px;
+  bottom: 8px;
+  width: 8px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: .7;
+  transform: rotate(-15deg);
+}
+
+.seat-tile.chair-seat::before {
+  position: absolute;
+  top: 3px;
+  left: 25%;
+  width: 50%;
+  height: 10px;
+  border: 1px solid currentColor;
+  border-radius: 5px 5px 2px 2px;
+  content: "";
+  opacity: .58;
+}
+
+.seat-tile.chair-seat::after {
+  position: absolute;
+  top: 15px;
+  right: 4px;
+  left: 4px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  content: "";
+  opacity: .35;
+}
+
+.seat-tile.chair-seat > span,
+.seat-tile.chair-seat > small {
+  z-index: 1;
+}
+
+.seat-driver svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.bus-type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.search-buses-button {
+  display: inline-flex;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #fff;
+  background: #c64f2d;
+  font: 750 9px "Plus Jakarta Sans", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.search-buses-button:hover:not(:disabled) {
+  background: #a93c20;
+}
+
+.search-buses-button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.browse-result-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.browse-show-all {
+  border: 1px solid #e6d9cd;
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: #a94724;
+  background: #fffdfa;
+  font: 700 8px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+}
+
+.browse-show-all:hover {
+  border-color: #d66b44;
+  background: #fff5ed;
+}
+
+@media (max-width: 700px) {
+  .search-controls {
+    padding-bottom: 34px;
+  }
+
+  .search-controls .search-buses-button {
+    position: static;
+  }
+
+  .browse-result-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 800px) {
+  .browse-discovery {
+    padding-top: 22px;
+  }
+
+  .search-controls .search-buses-button {
+    align-self: stretch;
+    min-height: 44px;
+    height: 44px;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .browse-result-actions {
+    width: 100%;
+  }
+}

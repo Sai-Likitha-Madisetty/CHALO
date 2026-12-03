@@ -1,0 +1,68 @@
+.signup-role-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 1px 0 2px;
+  padding: 0;
+  border: 0;
+}
+
+.signup-role-picker legend {
+  margin-bottom: 7px;
+  color: #334155;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.signup-role-card {
+  display: grid;
+  min-height: 69px;
+  align-content: center;
+  gap: 5px;
+  border: 1px solid #d5dce2;
+  border-radius: 10px;
+  padding: 9px 10px;
+  color: #223141;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.signup-role-card:hover {
+  border-color: #e7a446;
+}
+
+.signup-role-card.selected {
+  border-color: #e89c35;
+  background: linear-gradient(135deg, #fffaf0, #fff5df);
+  box-shadow: 0 0 0 2px #f6b94a24;
+}
+
+.signup-role-card strong {
+  color: #243245;
+  font: 750 10px "Plus Jakarta Sans", sans-serif;
+}
+
+.signup-role-card strong span {
+  color: #9a6a22;
+  font-size: 8px;
+}
+
+.signup-role-card small {
+  color: #6d7885;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.auth-optional {
+  color: #8b95a1;
+  font-size: 8px;
+  font-weight: 500;
+}
+
+@media (max-width: 420px) {
+  .signup-role-picker { grid-template-columns: 1fr; }
+  .signup-role-card { min-height: 57px; }
+}

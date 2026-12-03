@@ -5,10 +5,10 @@ export default function Navbar({ user, page, onNavigate, onLogout, activeHoldCou
   const nav = [
     { id: "browse", label: "Browse buses", compactLabel: "Browse", icon: BusFront },
     { id: "bookings", label: "My bookings", compactLabel: "Bookings", icon: Ticket },
-    { id: "studio", label: "List a Bus", compactLabel: "List bus", icon: BusFront },
-  ];
+    { id: "studio", label: "Operator Studio", compactLabel: "Studio", icon: BusFront },
+  ].filter((item) => item.id !== "studio" || user?.role === "operator");
   return (
-    <header className="topbar">
+    <header className={`topbar ${page === "studio" ? "operator-portal-topbar" : ""}`}>
       <div className="topbar-inner">
         <button className="brand-lockup" onClick={() => onNavigate("browse")} aria-label="CHALO home"><ChaloBusMark className="h-8 w-auto shrink-0 object-contain" /><span className="brand-word">CHALO<span>!</span></span></button>
         <nav className="main-nav" aria-label="Main navigation">

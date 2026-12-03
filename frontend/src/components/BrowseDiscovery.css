@@ -1,0 +1,301 @@
+.browse-discovery {
+  padding: 100px 0 56px;
+  color: #263445;
+}
+
+.quick-routes,
+.discovery-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.discovery-eyebrow {
+  color: #b55432;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.15px;
+}
+
+.quick-routes h2,
+.discovery-section-heading h2 {
+  margin: 5px 0 0;
+  color: #1d2938;
+  font: 750 20px "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -.5px;
+}
+
+.quick-route-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.quick-route-list button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e6d9cd;
+  border-radius: 999px;
+  padding: 0 11px;
+  color: #3a4653;
+  background: #fffdfa;
+  font: 650 9px "Plus Jakarta Sans", sans-serif;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, color .15s ease;
+}
+
+.quick-route-list button:hover {
+  border-color: #ef9b6c;
+  color: #a94724;
+  box-shadow: 0 4px 12px #7f331010;
+}
+
+.quick-route-list button b {
+  color: #d66b44;
+}
+
+.quick-route-list .quick-route-all {
+  border-color: #c64f2d;
+  color: #fff;
+  background: #c64f2d;
+}
+
+.quick-route-list .quick-route-all:hover {
+  color: #fff;
+  background: #ad4023;
+}
+
+.offers-section {
+  margin-top: 32px;
+}
+
+.offer-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.offer-card {
+  position: relative;
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  border: 1px solid #eee5db;
+  border-radius: 13px;
+  padding: 16px;
+  background: linear-gradient(140deg, #fffdfa, #fff8f1);
+  box-shadow: 0 7px 20px #5237210b;
+}
+
+.offer-card[role="button"] {
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.offer-card[role="button"]:hover,
+.offer-card[role="button"]:focus-visible {
+  transform: translateY(-2px);
+  border-color: #d66b44;
+  box-shadow: 0 10px 24px #52372116;
+}
+
+.offer-card[role="button"]:focus-visible {
+  outline: 3px solid #f3b18c;
+  outline-offset: 3px;
+}
+
+.offer-card::after {
+  position: absolute;
+  right: -25px;
+  bottom: -65px;
+  width: 145px;
+  height: 145px;
+  border: 1px solid #d45d3320;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.student-offer {
+  border-color: #f0c08e;
+  background: linear-gradient(120deg, #fff4e3, #fffdfa 78%);
+}
+
+.offer-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #f1c48f;
+  border-radius: 10px;
+  color: #b54b2b;
+  background: #fff9ef;
+}
+
+.offer-label {
+  margin-top: 10px;
+  color: #a35732;
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+
+.offer-card h3 {
+  max-width: 290px;
+  margin: 5px 0 4px;
+  color: #263445;
+  font: 750 13px/1.45 "Plus Jakarta Sans", sans-serif;
+}
+
+.offer-card p {
+  margin: 0;
+  color: #687485;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.offer-card p strong {
+  color: #a94324;
+}
+
+.student-pass-toggle,
+.promo-code {
+  display: inline-flex;
+  min-height: 29px;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  border: 1px dashed #c36b43;
+  border-radius: 7px;
+  padding: 0 9px;
+  color: #a84425;
+  background: #fffaf4;
+  font: 750 8px "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .3px;
+}
+
+.student-pass-toggle {
+  cursor: pointer;
+}
+
+.student-pass-toggle:hover,
+.student-offer.pass-applied .student-pass-toggle {
+  border-style: solid;
+  color: #fff;
+  background: #b94d2b;
+}
+
+.promo-code {
+  margin-top: auto;
+  color: #39495b;
+  border-color: #9daab8;
+  background: #f8fafc;
+}
+
+.weekend-offer {
+  background: linear-gradient(145deg, #f3f8ff, #fff);
+}
+
+.weekend-offer .offer-icon {
+  color: #315d8a;
+  border-color: #bfd3e7;
+}
+
+.weekend-offer .offer-label {
+  color: #315d8a;
+}
+
+.weekend-offer .promo-code {
+  color: #315d8a;
+  border-color: #91b1d0;
+}
+
+.promo-offer.promo-applied .promo-code {
+  border-style: solid;
+  color: #166534;
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.why-chalo {
+  margin-top: 34px;
+}
+
+.discovery-section-heading > p {
+  max-width: 350px;
+  margin: 0 0 2px;
+  color: #687485;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.benefit-card {
+  display: flex;
+  min-height: 92px;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #e8e4de;
+  border-radius: 11px;
+  padding: 13px 11px;
+  background: #fff;
+}
+
+.benefit-card > span {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  place-items: center;
+  border: 1px solid #f0c8b7;
+  border-radius: 9px;
+  color: #c35431;
+  background: #fff4ee;
+}
+
+.benefit-card h3 {
+  margin: 1px 0 4px;
+  color: #263445;
+  font: 750 10px "Plus Jakarta Sans", sans-serif;
+}
+
+.benefit-card p {
+  margin: 0;
+  color: #697687;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+@media (max-width: 950px) {
+  .quick-routes, .discovery-section-heading { align-items: flex-start; flex-direction: column; }
+  .quick-route-list { justify-content: flex-start; }
+  .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 650px) {
+  .browse-discovery { padding-top: 17px; }
+  .quick-routes h2, .discovery-section-heading h2 { font-size: 18px; }
+  .quick-route-list { gap: 6px; }
+  .quick-route-list button { min-height: 32px; padding: 0 9px; font-size: 8px; }
+  .offer-grid { grid-template-columns: 1fr; }
+  .offer-card { min-height: 165px; }
+  .discovery-section-heading > p { text-align: left; }
+}
+
+@media (max-width: 420px) {
+  .benefit-grid { grid-template-columns: 1fr; }
+}

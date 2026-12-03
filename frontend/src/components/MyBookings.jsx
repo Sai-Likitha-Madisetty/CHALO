@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BusFront, Check, CheckCircle2, CircleX, Clock3, Copy, Printer, ShieldCheck, Ticket, TicketCheck } from "lucide-react";
 import { formatPnr, getArrivalTime, getRouteDuration, getTime, getTravelDate } from "../bookingUtils.js";
 import CancelBookingModal from "./CancelBookingModal.jsx";
+import FeedbackModal from "./FeedbackModal.jsx";
 import { ChaloBusMark } from "./ChaloLogo.jsx";
 
 function remainingSeconds(expiresAt) {
@@ -22,6 +23,19 @@ function EmptyBookings({ title, message, onBrowse }) {
   return <div className="booking-empty"><span><BusFront size={22} /></span><h3>{title}</h3><p>{message}</p><button className="button button-outline small-button" onClick={onBrowse}>Browse routes <ArrowRight size={14} /></button></div>;
 }
 
+function wasCancelledByOperator(booking) {
+  return Boolean(
+    booking.cancelled_by_operator
+    || booking.bus_status === "cancelled"
+    || booking.cancellation_reason === "Trip cancelled by operator",
+  );
+}
+
+function isCancelledBooking(booking) {
+  return (booking.status || "").toUpperCase() === "CANCELLED"
+    || wasCancelledByOperator(booking);
+}
+
 function HoldCard({ hold, onResume, onCancel }) {
   const [busy, setBusy] = useState(false);
   async function cancel() { setBusy(true); try { await onCancel(hold.id); } finally { setBusy(false); } }
@@ -30,7 +44,7 @@ function HoldCard({ hold, onResume, onCancel }) {
   );
 }
 
-function TicketCard({ booking, onCancel, notify, cancelled = false }) {
+function TicketCard({ booking, onCancel, onRateRide, notify, cancelled = false }) {
   const [copiedReference, setCopiedReference] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const bookingId = booking.id || booking.booking_id;
@@ -40,6 +54,13 @@ function TicketCard({ booking, onCancel, notify, cancelled = false }) {
   const arrivalTime = getArrivalTime(booking.departure_time, duration);
   const travelDate = getTravelDate(booking.departure_time);
   const passengers = Array.isArray(booking.passengers) ? booking.passengers : [];
+  const operatorCancelled = wasCancelledByOperator(booking);
+  const departureTimestamp = new Date(booking.departure_time).getTime();
+  const tripCompleted = !cancelled
+    && (booking.status || "CONFIRMED").toUpperCase() === "CONFIRMED"
+    && Number.isFinite(departureTimestamp)
+    && departureTimestamp <= Date.now();
+  const feedback = booking.feedback;
   async function copy(value, setCopied, description) {
     try {
       await navigator.clipboard.writeText(value);
@@ -60,7 +81,7 @@ function TicketCard({ booking, onCancel, notify, cancelled = false }) {
       <article className={`ticket-card printable-ticket ${cancelled ? "ticket-cancelled" : ""}`}>
         <div className="ticket-main">
           <div className="ticket-brand"><ChaloBusMark className="h-8 w-auto shrink-0 object-contain" /><span>CHALO! <small>EXPRESS BOARDING PASS</small></span></div>
-          <span className={`ticket-status ${cancelled ? "ticket-status-cancelled" : ""}`}>{cancelled ? <CircleX size={14} /> : <CheckCircle2 size={14} />}{cancelled ? "CANCELLED" : "CONFIRMED"}</span>
+          <span className={`ticket-status ${cancelled ? "ticket-status-cancelled" : ""} ${tripCompleted ? "ticket-status-completed" : ""}`}>{cancelled ? <CircleX size={14} /> : <CheckCircle2 size={14} />}{cancelled ? operatorCancelled ? "CANCELLED BY OPERATOR · Full refund initiated" : "CANCELLED" : tripCompleted ? "COMPLETED" : "CONFIRMED"}</span>
         </div>
         <div className="ticket-route"><div><span>FROM</span><strong>{booking.origin || "Your city"}</strong></div><ArrowRight className="ticket-arrow" size={20} /><div><span>TO</span><strong>{booking.destination || "Destination"}</strong></div></div>
         <div className="ticket-tripline"><strong>{booking.route_name || `${booking.origin || "Origin"} → ${booking.destination || "Destination"}`}</strong><span>{travelDate} · {getTime(booking.departure_time)} – {arrivalTime}</span></div>
@@ -80,7 +101,9 @@ function TicketCard({ booking, onCancel, notify, cancelled = false }) {
           </span>
           <div className="ticket-footer-actions">
             {!cancelled && <button className="print-ticket" onClick={printTicket}><Printer size={13} />Print ticket</button>}
-            {!cancelled && <button className="cancel-ticket" onClick={() => setCancelOpen(true)}>Cancel ticket</button>}
+            {tripCompleted && feedback && <span className="feedback-submitted-pill">{feedback.took_ride ? `★ ${feedback.rating}/5 · Feedback submitted` : "Marked: Did not travel"}</span>}
+            {tripCompleted && !feedback && <button className="rate-ride-ticket" onClick={() => onRateRide(booking)}>Rate your ride</button>}
+            {!cancelled && <button className={`cancel-ticket ${tripCompleted ? "past-trip-cancel" : ""}`} disabled={tripCompleted} title={tripCompleted ? "Trip date has passed" : undefined} onClick={() => setCancelOpen(true)}>Cancel ticket</button>}
           </div>
         </div>
       </article>
@@ -93,15 +116,37 @@ function BookingSkeleton() {
   return <div className="booking-skeleton-card"><span /><span /><span /></div>;
 }
 
-export default function MyBookings({ holds, bookings, loading, onBrowse, onResumeHold, onCancelHold, onCancelBooking, notify }) {
+export default function MyBookings({ holds, bookings, loading, onBrowse, onResumeHold, onCancelHold, onCancelBooking, onSubmitFeedback, notify }) {
   const [tab, setTab] = useState("holds");
+  const [feedbackBooking, setFeedbackBooking] = useState(null);
+  const observedOperatorCancellations = useRef(new Set());
   const activeHolds = holds.filter((hold) => (hold.status || "ACTIVE").toUpperCase() === "ACTIVE");
-  const confirmedBookings = bookings.filter((booking) => (booking.status || "CONFIRMED").toUpperCase() === "CONFIRMED");
-  const cancelledBookings = bookings.filter((booking) => (booking.status || "").toUpperCase() === "CANCELLED");
+  const confirmedBookings = bookings.filter((booking) => (booking.status || "CONFIRMED").toUpperCase() === "CONFIRMED" && !isCancelledBooking(booking));
+  const cancelledBookings = bookings.filter(isCancelledBooking);
+  useEffect(() => {
+    const operatorCancellationIds = new Set(
+      bookings.filter(wasCancelledByOperator).map((booking) => booking.id || booking.booking_id),
+    );
+    const hasNewOperatorCancellation = [...operatorCancellationIds].some(
+      (id) => !observedOperatorCancellations.current.has(id),
+    );
+    observedOperatorCancellations.current = operatorCancellationIds;
+    if (hasNewOperatorCancellation && tab === "tickets") setTab("cancelled");
+  }, [bookings, tab]);
   async function cancelTicket(bookingId, reason) {
     const result = await onCancelBooking(bookingId, reason);
     if (result) setTab("cancelled");
     return result;
+  }
+  async function submitFeedback(details) {
+    if (typeof onSubmitFeedback !== "function") {
+      throw new Error("Feedback submission is unavailable right now. Please try again later.");
+    }
+    if (!feedbackBooking) {
+      throw new Error("Select a ticket before submitting feedback.");
+    }
+    await onSubmitFeedback(feedbackBooking.id || feedbackBooking.booking_id, details);
+    setFeedbackBooking(null);
   }
   return (
     <section className="bookings-page">
@@ -113,8 +158,9 @@ export default function MyBookings({ holds, bookings, loading, onBrowse, onResum
       </div>
       {loading ? <div className="booking-skeleton-list">{[1, 2, 3].map((item) => <BookingSkeleton key={item} />)}</div>
         : tab === "holds" ? activeHolds.length ? <div className="booking-list">{activeHolds.map((hold) => <HoldCard key={hold.id} hold={hold} onResume={onResumeHold} onCancel={onCancelHold} />)}</div> : <EmptyBookings title="No active holds right now" message="Browse routes to lock seats for 2 minutes and keep your place while you check out." onBrowse={onBrowse} />
-          : tab === "tickets" ? confirmedBookings.length ? <div className="ticket-list">{confirmedBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} onCancel={cancelTicket} notify={notify} />)}</div> : <EmptyBookings title="No tickets just yet" message="Browse routes, choose your seats, and your confirmed tickets will be waiting here." onBrowse={onBrowse} />
+          : tab === "tickets" ? confirmedBookings.length ? <div className="ticket-list">{confirmedBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} onCancel={cancelTicket} onRateRide={setFeedbackBooking} notify={notify} />)}</div> : <EmptyBookings title="No tickets just yet" message="Browse routes, choose your seats, and your confirmed tickets will be waiting here." onBrowse={onBrowse} />
             : cancelledBookings.length ? <div className="ticket-list">{cancelledBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} cancelled notify={notify} />)}</div> : <EmptyBookings title="No cancelled tickets" message="Cancelled bookings will be kept here for your records." onBrowse={onBrowse} />}
+      {feedbackBooking && <FeedbackModal booking={feedbackBooking} onClose={() => setFeedbackBooking(null)} onSubmitFeedback={submitFeedback} />}
     </section>
   );
 }

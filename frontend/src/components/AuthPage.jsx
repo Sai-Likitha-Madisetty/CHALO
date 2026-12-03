@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
 import { ChaloBusMark } from "./ChaloLogo.jsx";
+import "./AuthPage.css";
 
 const AUTH_ROAD_PATH = "M14 174C100 174 145 168 235 168C325 168 380 174 466 174";
 
@@ -127,7 +128,7 @@ function PasswordField({ label, value, onChange, autoComplete, placeholder, id, 
 export default function AuthPage({ onSubmit, onForgotPassword, onResetPassword }) {
   const [mode, setMode] = useState("login");
   const [view, setView] = useState("login");
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "customer", company_name: "" });
   const [confirmPassword, setConfirmPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -153,6 +154,7 @@ export default function AuthPage({ onSubmit, onForgotPassword, onResetPassword }
     setMode(nextMode);
     setView("login");
     setConfirmPassword("");
+    if (nextMode === "register") setForm((current) => ({ ...current, role: "customer", company_name: "" }));
   }
 
   function backToLogin() {
@@ -168,7 +170,12 @@ export default function AuthPage({ onSubmit, onForgotPassword, onResetPassword }
     if (mode === "register" && form.password !== confirmPassword) return;
     setBusy(true);
     try {
-      await onSubmit(mode, { name: form.name, email: form.email, password: form.password });
+      await onSubmit(mode, {
+        name: form.name,
+        email: form.email,
+        password: form.password,
+        ...(mode === "register" ? { role: form.role, company_name: form.company_name || undefined } : {}),
+      });
     } finally {
       setBusy(false);
     }
@@ -221,7 +228,7 @@ export default function AuthPage({ onSubmit, onForgotPassword, onResetPassword }
       ? "We'll send a verification code if an account exists for this address."
       : mode === "login"
         ? "Log in to pick up where your next trip begins."
-        : "Create your account and find your seat.";
+      : "Choose how you want to travel with CHALO!.";
   const registrationMismatch = mode === "register" && confirmPassword.length > 0 && form.password !== confirmPassword;
   const resetPasswordError = resetAttempted && (!newPassword || !confirmNewPassword)
     ? "Enter and confirm your new password."
@@ -277,6 +284,16 @@ export default function AuthPage({ onSubmit, onForgotPassword, onResetPassword }
         {view === "login" ? (
           <form className="auth-form" onSubmit={submit}>
             {mode === "register" && <label htmlFor="signup-name">Your name<input id="signup-name" autoComplete="name" required value={form.name} onChange={(event) => updateForm("name", event.target.value)} placeholder="e.g. Aanya Rao" /></label>}
+            {mode === "register" && <fieldset className="signup-role-picker">
+              <legend>What brings you to CHALO!?</legend>
+              <button type="button" className={`signup-role-card ${form.role === "customer" ? "selected" : ""}`} aria-pressed={form.role === "customer"} onClick={() => updateForm("role", "customer")}>
+                <strong>Passenger <span>(Customer)</span></strong><small>I want to find and book a bus ride</small>
+              </button>
+              <button type="button" className={`signup-role-card ${form.role === "operator" ? "selected" : ""}`} aria-pressed={form.role === "operator"} onClick={() => updateForm("role", "operator")}>
+                <strong>Bus Operator <span>(Organiser)</span></strong><small>I run buses and want to list my routes</small>
+              </button>
+            </fieldset>}
+            {mode === "register" && form.role === "operator" && <label htmlFor="signup-company">Travels / Operator Name <span className="auth-optional">(optional)</span><input id="signup-company" autoComplete="organization" value={form.company_name} onChange={(event) => updateForm("company_name", event.target.value)} placeholder="e.g. Kaveri Travels" /></label>}
             <label htmlFor="auth-email">Email address<input id="auth-email" type="email" autoComplete="email" required value={form.email} onChange={(event) => updateForm("email", event.target.value)} placeholder="you@example.com" /></label>
             <div className="auth-password-field">
               <div className="auth-field-heading"><span>Password</span>{mode === "login" && <button type="button" className="text-button forgot-password" onClick={() => setView("forgot-email")}>Forgot password?</button>}</div>
