@@ -1,21 +1,21 @@
 # CHALO!
 
-\<div align="center">
+<div align="center">
 
 ### Intercity Bus Booking, Ticketing & Fleet Management Platform
 
 **A smarter way to book bus tickets, manage seats, and handle bus operations — built with secure booking, real-time seat management, and AI-powered travel assistance.**
 
-\
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-Visit%20CHALO!-10b981?style=for-the-badge)](https://chalo-likitha24.vercel.app)
+[![GitHub](https://img.shields.io/badge/GITHUB-Repository-1f2937?style=for-the-badge&logo=github)](https://github.com/Sai-Likitha-Madisetty/CHALO)
 
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react&logoColor=black)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi)
+![Python](https://img.shields.io/badge/Python-Backend-3776AB?style=flat-square&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-27%2F27%20Passed-22c55e?style=flat-square)
 
-
-
-
-\
-
-
-\</div>
+</div>
 
 ---
 
@@ -68,16 +68,16 @@ CHALO! also includes an AI-powered travel assistant called **CHALO! Help**, whic
 
 CHALO! is not just a basic bus booking application. It also handles common problems that can happen when many users book tickets at the same time.
 
-| Problem                                      | How CHALO! Handles It                                |
-| :------------------------------------------- | :--------------------------------------------------- |
-| Multiple users selecting the same seat       | Atomic seat locking prevents double booking.         |
-| Users leaving during checkout                | Seats are automatically released after 2 minutes.    |
-| Users clicking confirm multiple times        | Idempotency keys prevent duplicate bookings.         |
-| Users accessing another person's booking     | Ownership checks protect booking details.            |
-| Customers trying to access operator features | Role-based access control restricts access.          |
-| Invalid promotional discounts                | Backend validates offers before confirming bookings. |
-| AI service unavailable                       | CHALO! Help uses a built-in FAQ fallback system.     |
-| Repeated OTP attempts                        | OTP verification includes a 5-attempt lockout.       |
+| Problem | How CHALO! Handles It |
+| :--- | :--- |
+| Multiple users selecting the same seat | Atomic seat locking prevents double booking. |
+| Users leaving during checkout | Seats are automatically released after 2 minutes. |
+| Users clicking confirm multiple times | Idempotency keys prevent duplicate bookings. |
+| Users accessing another person's booking | Ownership checks protect booking details. |
+| Customers trying to access operator features | Role-based access control restricts access. |
+| Invalid promotional discounts | Backend validates offers before confirming bookings. |
+| AI service unavailable | CHALO! Help uses a built-in FAQ fallback system. |
+| Repeated OTP attempts | OTP verification includes a 5-attempt lockout. |
 
 ---
 
@@ -85,41 +85,41 @@ CHALO! is not just a basic bus booking application. It also handles common probl
 
 ### Frontend
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=react,vite,js,css](https://skillicons.dev/icons?i=react,vite,js,css)" /> \</div>
+![Frontend Technologies](https://skillicons.dev/icons?i=react,vite,js,css)
 
-| Technology | Purpose                                     |
-| :--------- | :------------------------------------------ |
-| React      | Building interactive user interfaces        |
-| Vite       | Frontend development and production builds  |
-| JavaScript | Application logic and API communication     |
-| CSS3       | Responsive layouts, styling, and animations |
+| Technology | Purpose |
+| :--- | :--- |
+| React | Building interactive user interfaces |
+| Vite | Frontend development and production builds |
+| JavaScript | Application logic and API communication |
+| CSS3 | Responsive layouts, styling, and animations |
 
 ### Backend
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=python,fastapi](https://skillicons.dev/icons?i=python,fastapi)" /> \</div>
+![Backend Technologies](https://skillicons.dev/icons?i=python,fastapi)
 
-| Technology        | Purpose                                                |
-| :---------------- | :----------------------------------------------------- |
-| Python            | Backend application logic                              |
-| FastAPI           | Building REST APIs and handling requests               |
-| SQLAlchemy        | Database operations and data management                |
-| PostgreSQL        | Storing application data                               |
-| SQLite            | Local development and testing                          |
-| Google Gemini API | AI-powered travel assistance                           |
-| Pytest            | Automated testing                                      |
-| asyncio           | Handling asynchronous operations and concurrency tests |
+| Technology | Purpose |
+| :--- | :--- |
+| Python | Backend application logic |
+| FastAPI | Building REST APIs and handling requests |
+| SQLAlchemy | Database operations and data management |
+| PostgreSQL | Storing application data |
+| SQLite | Local development and testing |
+| Google Gemini API | AI-powered travel assistance |
+| Pytest | Automated testing |
+| asyncio | Handling asynchronous operations and concurrency tests |
 
 ### Integrations & Infrastructure
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=vercel,render,git,github,docker](https://skillicons.dev/icons?i=vercel,render,git,github,docker)" /> \</div>
+![Infrastructure Technologies](https://skillicons.dev/icons?i=vercel,render,git,github,docker)
 
-| Technology | Purpose                                |
-| :--------- | :------------------------------------- |
-| Vercel     | Frontend hosting and deployment        |
-| Render     | Backend hosting and deployment         |
-| Git        | Version control                        |
-| GitHub     | Source code hosting                    |
-| Docker     | Containerization and production builds |
+| Technology | Purpose |
+| :--- | :--- |
+| Vercel | Frontend hosting and deployment |
+| Render | Backend hosting and deployment |
+| Git | Version control |
+| GitHub | Source code hosting |
+| Docker | Containerization and production builds |
 
 ---
 
@@ -142,7 +142,7 @@ flowchart TB
     B --> G["Fare & Promotion Engine<br/>WEEKEND20 • FIRSTCHALO • STUDENT"]
     B --> H["CHALO! Help<br/>AI Assistant + FAQ Fallback"]
 
-    C --> I[("Database")]
+    C --> I[("Relational Database")]
     D --> I
     E --> I
     F --> I
@@ -158,18 +158,18 @@ flowchart TB
 
 ### Architecture Components
 
-| Component          | Responsibility                                       |
-| :----------------- | :--------------------------------------------------- |
-| Client Browser     | Displays customer and operator interfaces            |
-| FastAPI Backend    | Receives requests and handles application logic      |
-| Authentication     | Manages login, JWT tokens, and OTP verification      |
-| Bus Management     | Handles bus search and operator fleet operations     |
-| Seat Inventory     | Manages seat availability and temporary reservations |
-| Booking Service    | Confirms bookings and generates tickets              |
-| Fare Engine        | Validates fares and promotional offers               |
-| CHALO! Help        | Provides AI-powered assistance with FAQ fallback     |
-| Database           | Stores users, buses, bookings, and reviews           |
-| Operator Dashboard | Helps operators manage trips and passengers          |
+| Component | Responsibility |
+| :--- | :--- |
+| Client Browser | Displays customer and operator interfaces |
+| FastAPI Backend | Receives requests and handles application logic |
+| Authentication | Manages login, JWT tokens, and OTP verification |
+| Bus Management | Handles bus search and operator fleet operations |
+| Seat Inventory | Manages seat availability and temporary reservations |
+| Booking Service | Confirms bookings and generates tickets |
+| Fare Engine | Validates fares and promotional offers |
+| CHALO! Help | Provides AI-powered assistance with FAQ fallback |
+| Database | Stores users, buses, bookings, and reviews |
+| Operator Dashboard | Helps operators manage trips and passengers |
 
 ### How the Booking Process Works
 
@@ -185,26 +185,26 @@ flowchart TB
 
 ## Booking Reliability & Testing
 
-CHALO! includes a set of automated tests to check whether important booking operations work correctly.
+CHALO! includes automated tests to check whether important booking operations work correctly.
 
 The project includes **27 automated tests**, with all 27 passing in the reported test run.
 
-| Test                         | What It Checks                                                  | Expected Result                               |
-| :--------------------------- | :-------------------------------------------------------------- | :-------------------------------------------- |
-| G1 - Concurrent Seat Booking | 20 users request the same seat simultaneously                   | 1 successful hold and 19 rejected requests    |
-| G2 - Seat Hold Expiration    | A user tries to confirm an expired hold                         | Seat is released and confirmation is rejected |
-| G3 - Idempotent Confirmation | Multiple requests use the same idempotency key                  | Only 1 booking is created                     |
-| G4 - Access Control          | Users try to access another user's booking or operator features | Unauthorized requests are rejected            |
-| G5 - Data & Business Rules   | Inventory, promotions, OTP limits, and AI fallback              | Application rules are verified                |
+| Test | What It Checks | Expected Result |
+| :--- | :--- | :--- |
+| G1 - Concurrent Seat Booking | 20 users request the same seat simultaneously | 1 successful hold and 19 rejected requests |
+| G2 - Seat Hold Expiration | A user tries to confirm an expired hold | Seat is released and confirmation is rejected |
+| G3 - Idempotent Confirmation | Multiple requests use the same idempotency key | Only 1 booking is created |
+| G4 - Access Control | Users try to access another user's booking or operator features | Unauthorized requests are rejected |
+| G5 - Data & Business Rules | Inventory, promotions, OTP limits, and AI fallback | Application rules are verified |
 
 ### Important HTTP Responses
 
-| Status Code     | Meaning                             |
-| :-------------- | :---------------------------------- |
-| `201 Created`   | Seat hold successfully created      |
-| `403 Forbidden` | User does not have permission       |
-| `409 Conflict`  | Seat is already held or unavailable |
-| `410 Gone`      | Seat hold has expired               |
+| Status Code | Meaning |
+| :--- | :--- |
+| `201 Created` | Seat hold successfully created |
+| `403 Forbidden` | User does not have permission |
+| `409 Conflict` | Seat is already held or unavailable |
+| `410 Gone` | Seat hold has expired |
 
 ---
 
@@ -329,11 +329,11 @@ pytest -v
 
 ## Live Application
 
-| Component   | Platform | Link                                                              |
-| :---------- | :------- | :---------------------------------------------------------------- |
-| Frontend    | Vercel   | [Open CHALO!](https://chalo-likitha24.vercel.app)                 |
-| Backend     | Render   | [Backend Service](https://chalo-backend-cdyk.onrender.com)        |
-| Source Code | GitHub   | [View Repository](https://github.com/Sai-Likitha-Madisetty/CHALO) |
+| Component | Platform | Link |
+| :--- | :--- | :--- |
+| Frontend | Vercel | [Open CHALO!](https://chalo-likitha24.vercel.app) |
+| Backend | Render | [Backend Service](https://chalo-backend-cdyk.onrender.com) |
+| Source Code | GitHub | [View Repository](https://github.com/Sai-Likitha-Madisetty/CHALO) |
 
 ---
 
@@ -349,7 +349,7 @@ pytest -v
 
 ---
 
-\<div align="center">
+<div align="center">
 
 ### CHALO! — Travel Made Simple.
 
@@ -357,4 +357,4 @@ pytest -v
 
 If you like this project, consider giving the repository a ⭐ on GitHub.
 
-\</div>
+</div>
