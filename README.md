@@ -71,3 +71,7 @@ Run the backend gate suite from the backend directory with `pytest -q`.
 ## Deployment
 
 Build the static site with `npm run build`; publish `frontend/dist` as the Render Static Site output directory. Set `VITE_API_URL` to the deployed FastAPI service URL before building. Configure FastAPI CORS for the deployed static-site origin.
+
+### Vercel frontend
+
+Set the Vercel project root to `frontend`, use `npm run build` with `dist` as the output directory, and set `VITE_API_URL` to the public HTTPS origin of the FastAPI service. The Vercel rewrite serves the SPA entry point for client-side routes. Set the backend's `FRONTEND_URL` to the deployed Vercel site origin so its CORS policy allows browser requests.
