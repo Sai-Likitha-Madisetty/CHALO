@@ -132,7 +132,7 @@ In live ticketing environments, flash demand triggers simultaneous seat grabs, u
 
 ## System Architecture
 
-CHALO! follows a client-server architecture where the React frontend communicates with the FastAPI backend through REST APIs. The backend manages authentication, booking operations, seat reservations, promotional validation, and AI assistance while maintaining booking records in relational storage.
+CHALO! follows a client-server architecture where the React frontend communicates with the FastAPI backend through REST APIs. The backend manages authentication, booking operations, seat reservations, promotional validation, and the built-in CHALO! Help assistant while maintaining booking records in relational storage.
 
 ```mermaid
 flowchart TB
@@ -147,7 +147,7 @@ flowchart TB
         F["Booking & Confirmation<br/>G3 Idempotency"]
         G["Fare & Promo Validator<br/>IST • WEEKEND20<br/>FIRSTCHALO • STUDENT"]
         H["Audit Reconciler<br/>G5 Inventory Consistency"]
-        I["CHALO! Help<br/>Gemini + FAQ Fallback"]
+        I["CHALO! Help<br/>Static FAQ-Based Assistant"]
     end
 
     B --> C
@@ -167,11 +167,10 @@ flowchart TB
 
     DB --> DATA[("Bookings • Seat Holds<br/>Idempotency Records<br/>Buses • Reviews")]
 
-    I <-->|"AI Support Requests"| J["Google Gemini API"]
+    I --> K["Predefined FAQs<br/>Booking • Seats<br/>Cancellations • Travel Help"]
 
-    F --> K["Digital Boarding Pass<br/>Booking Reference"]
-    D --> L["Operator Dashboard<br/>Passenger & Seat Manifests"]
-```
+    F --> L["Digital Boarding Pass<br/>Booking Reference"]
+    D --> M["Operator Dashboard<br/>Passenger & Seat Manifests"]
 
 ---
 
