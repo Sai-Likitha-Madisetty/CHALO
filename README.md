@@ -271,7 +271,7 @@ pytest -v
 
 <p align="center">
   If CHALO! impressed you with its concurrency guarantees,
-  booking experience, or AI travel assistant, consider giving
+  booking experience, or help assistant, consider giving
   this repository a star.
   <br/>
   Every star helps this project reach more developers.
