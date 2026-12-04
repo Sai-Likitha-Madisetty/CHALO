@@ -86,6 +86,21 @@ async def create_bus(client, token: str, total_seats: int = 5, route_name: str =
     return response.json()
 
 
+def set_bus_departure_weekday(bus_id: str, weekday: int):
+    now = datetime.now(timezone.utc)
+    days_ahead = (weekday - now.weekday()) % 7 or 7
+    departure = (now + timedelta(days=days_ahead)).replace(
+        hour=12,
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+    with SessionLocal() as session:
+        bus = session.get(Bus, bus_id)
+        bus.departure_time = departure
+        session.commit()
+
+
 def auth(token: str):
     return {"Authorization": f"Bearer {token}"}
 
@@ -754,19 +769,21 @@ async def test_firstchalo_rejects_users_with_a_confirmed_booking(client):
 
 
 @pytest.mark.parametrize(
-    ("promo_code", "seat_count", "expected_total"),
+    ("promo_code", "seat_count", "expected_total", "departure_weekday"),
     [
-        ("FIRSTCHALO", 2, 1648.0),
-        ("WEEKEND20", 1, 764.15),
-        ("WEEKEND20", 2, 1598.0),
+        ("FIRSTCHALO", 2, 1648.0, None),
+        ("WEEKEND20", 1, 764.15, 5),
+        ("WEEKEND20", 2, 1598.0, 6),
     ],
 )
 @pytest.mark.asyncio
 async def test_additional_promo_discounts_are_saved_at_confirmation(
-    client, promo_code, seat_count, expected_total
+    client, promo_code, seat_count, expected_total, departure_weekday
 ):
     customer = await create_user(client, f"{promo_code.lower()}-{seat_count}@example.com")
     bus = await create_bus(client, customer["access_token"])
+    if departure_weekday is not None:
+        set_bus_departure_weekday(bus["id"], departure_weekday)
     held = await client.post(
         f"/api/buses/{bus['id']}/hold",
         headers=auth(customer["access_token"]),
@@ -781,6 +798,34 @@ async def test_additional_promo_discounts_are_saved_at_confirmation(
     )
     assert confirmed.status_code == 200, confirmed.text
     assert confirmed.json()["total_fare"] == expected_total
+
+
+@pytest.mark.parametrize(("weekday", "weekday_name"), [(0, "Monday"), (4, "Friday")])
+@pytest.mark.asyncio
+async def test_weekend20_rejects_weekday_bus_departures(client, weekday, weekday_name):
+    customer = await create_user(client, f"weekday-{weekday_name.lower()}@example.com")
+    bus = await create_bus(client, customer["access_token"])
+    set_bus_departure_weekday(bus["id"], weekday)
+    held = await client.post(
+        f"/api/buses/{bus['id']}/hold",
+        headers=auth(customer["access_token"]),
+        json={"seats_count": 1},
+    )
+    assert held.status_code == 201
+
+    key = str(uuid4())
+    rejected = await client.post(
+        f"/api/holds/{held.json()['id']}/confirm",
+        headers={**auth(customer["access_token"]), "Idempotency-Key": key},
+        json={"idempotency_key": key, "promo_code": "WEEKEND20"},
+    )
+    assert rejected.status_code == 422
+    assert rejected.json()["detail"] == (
+        "WEEKEND20 is only valid for trips departing Saturday or Sunday in India Standard Time."
+    )
+    inventory = await audit(client, bus["id"])
+    assert inventory["available_seats"] == bus["total_seats"] - 1
+    assert inventory["active_holds_seats"] == 1
 
 
 @pytest.mark.asyncio

@@ -15,19 +15,32 @@ import "./SeatLayouts.css";
 
 const currency = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 const PROMO_CODES = new Set(["STUDENT10", "FIRSTCHALO", "WEEKEND20"]);
+const WEEKEND_PROMO_ERROR = "WEEKEND20 is only valid for trips departing Saturday or Sunday in India Standard Time.";
 
 function roundMoney(amount) {
   return Math.round((amount + Number.EPSILON) * 100) / 100;
 }
 
-function getPromoDiscount(code, price, seatCount) {
+function isWeekendDepartureInIndia(departureTime) {
+  const date = new Date(departureTime);
+  if (Number.isNaN(date.getTime())) return false;
+  const weekday = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Kolkata",
+    weekday: "short",
+  }).format(date);
+  return weekday === "Sat" || weekday === "Sun";
+}
+
+function getPromoDiscount(code, price, seatCount, departureTime) {
   const baseFare = price * seatCount;
   if (code === "STUDENT10") {
     const discountedPrice = roundMoney(price * 0.9);
     return seatCount * (price - discountedPrice);
   }
   if (code === "FIRSTCHALO") return Math.min(baseFare, 150);
-  if (code === "WEEKEND20") return Math.min(baseFare, 200, roundMoney(baseFare * 0.15));
+  if (code === "WEEKEND20" && isWeekendDepartureInIndia(departureTime)) {
+    return Math.min(baseFare, 200, roundMoney(baseFare * 0.15));
+  }
   return 0;
 }
 
@@ -227,12 +240,17 @@ export default function HoldModal({
   );
   const studentVerified = Boolean(user?.student_verified || studentEmailVerified || studentFormVerified);
   const firstRidePromoBlocked = promoCode === "FIRSTCHALO" && (!firstRideEligibilityKnown || !firstRideEligible);
-  const appliedPromoCode = (promoCode === "STUDENT10" && !studentVerified) || firstRidePromoBlocked ? "" : promoCode;
+  const weekendPromoBlocked = promoCode === "WEEKEND20" && !isWeekendDepartureInIndia(bus.departure_time);
+  const appliedPromoCode = (promoCode === "STUDENT10" && !studentVerified)
+    || firstRidePromoBlocked
+    || weekendPromoBlocked
+    ? ""
+    : promoCode;
   const showStudentVerification = promoCode === "STUDENT10"
     || promoInput.trim().toUpperCase() === "STUDENT10";
   const price = Number(bus.price_inr ?? bus.price) || 0;
   const baseFare = sortedSelectedSeats.length * price;
-  const discountSavings = getPromoDiscount(appliedPromoCode, price, sortedSelectedSeats.length);
+  const discountSavings = getPromoDiscount(appliedPromoCode, price, sortedSelectedSeats.length, bus.departure_time);
   const totalFare = Math.max(0, baseFare - discountSavings);
   const soldSeats = new Set(bus.sold_seats || []);
   const heldSeats = new Set(bus.held_seats || []);
@@ -304,6 +322,11 @@ export default function HoldModal({
     const normalizedCode = code.trim().toUpperCase();
     if (!PROMO_CODES.has(normalizedCode)) {
       setPromoError("Enter STUDENT10, FIRSTCHALO, or WEEKEND20.");
+      return;
+    }
+    if (normalizedCode === "WEEKEND20" && !isWeekendDepartureInIndia(bus.departure_time)) {
+      setPromoInput(normalizedCode);
+      setPromoError(WEEKEND_PROMO_ERROR);
       return;
     }
     if (normalizedCode === "FIRSTCHALO") {
@@ -620,6 +643,7 @@ export default function HoldModal({
                 {appliedPromoCode && <div className="promo-applied-badge"><CheckCircle2 size={14} /><span>{appliedPromoCode} applied — Saved {money(discountSavings)}</span><button type="button" onClick={removePromo}>Remove</button></div>}
                 {promoCode === "STUDENT10" && !studentVerified && <div className="promo-verification-pending"><span>STUDENT10 selected · verification required to apply</span><button type="button" onClick={removePromo}>Remove</button></div>}
                 {promoCode === "FIRSTCHALO" && firstRidePromoBlocked && <div className="promo-verification-pending"><span>{firstRideEligibilityKnown ? "FIRSTCHALO is valid only on your first confirmed ride." : "Checking your booking history before applying FIRSTCHALO."}</span><button type="button" onClick={removePromo}>Remove</button></div>}
+                {weekendPromoBlocked && <div className="promo-verification-pending"><span>{WEEKEND_PROMO_ERROR}</span><button type="button" onClick={removePromo}>Remove</button></div>}
                 <div className="fare-line"><span>Original fare</span><span>{money(baseFare)}</span></div>
                 {appliedPromoCode && <div className="fare-line promo-discount-line"><span>Discount · {appliedPromoCode}</span><span>−{money(discountSavings)}</span></div>}
                 <div className="fare-total"><span>Total payable</span><strong>{money(totalFare)}</strong></div>

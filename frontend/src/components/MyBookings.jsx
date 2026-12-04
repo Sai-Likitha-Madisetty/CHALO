@@ -9,6 +9,26 @@ function remainingSeconds(expiresAt) {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000));
 }
 
+function formatMobileNumber(value) {
+  const mobile = String(value || "").trim();
+  if (!mobile) return "";
+  const digits = mobile.replace(/\D/g, "");
+  const international = mobile.startsWith("+") && digits.match(/^(\d{1,3})(\d{10})$/);
+  if (international) {
+    if (international[1] === "91") {
+      return `+91 ${international[2].slice(0, 5)} ${international[2].slice(5)}`;
+    }
+    if (international[1] === "1") {
+      return `+1 ${international[2].slice(0, 3)} ${international[2].slice(3, 6)} ${international[2].slice(6)}`;
+    }
+    return `+${international[1]} ${international[2]}`;
+  }
+  if (!mobile.startsWith("+") && digits.length === 10) {
+    return `${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return mobile;
+}
+
 function Countdown({ expiresAt }) {
   const [seconds, setSeconds] = useState(() => remainingSeconds(expiresAt));
   useEffect(() => {
@@ -44,7 +64,7 @@ function HoldCard({ hold, onResume, onCancel }) {
   );
 }
 
-function TicketCard({ booking, onCancel, onRateRide, notify, cancelled = false }) {
+function TicketCard({ booking, user, onCancel, onRateRide, notify, cancelled = false }) {
   const [copiedReference, setCopiedReference] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const bookingId = booking.id || booking.booking_id;
@@ -54,6 +74,22 @@ function TicketCard({ booking, onCancel, onRateRide, notify, cancelled = false }
   const arrivalTime = getArrivalTime(booking.departure_time, duration);
   const travelDate = getTravelDate(booking.departure_time);
   const passengers = Array.isArray(booking.passengers) ? booking.passengers : [];
+  const passengerContact = passengers.find(
+    (passenger) => passenger.contact_mobile || passenger.mobile || passenger.phone_number || passenger.phone,
+  );
+  const ticketContact = formatMobileNumber(
+    booking.contact_mobile
+      || booking.contact?.mobile
+      || booking.contact?.phone
+      || booking.passenger_contact_mobile
+      || booking.passenger_contact?.mobile
+      || passengerContact?.contact_mobile
+      || passengerContact?.mobile
+      || passengerContact?.phone_number
+      || passengerContact?.phone
+      || user?.mobile
+      || user?.phone_number,
+  ) || booking.contact_email || booking.contact?.email || user?.email;
   const operatorCancelled = wasCancelledByOperator(booking);
   const departureTimestamp = new Date(booking.departure_time).getTime();
   const tripCompleted = !cancelled
@@ -93,7 +129,7 @@ function TicketCard({ booking, onCancel, onRateRide, notify, cancelled = false }
           <div><span>FARE</span><strong>₹{Number(booking.total_fare || booking.fare || 0).toLocaleString("en-IN")}</strong></div>
         </div>
         {passengers.length > 0 && <div className="ticket-passengers"><span>PASSENGERS</span>{passengers.map((passenger) => <p key={`${passenger.seat_number}-${passenger.full_name}`}><strong>{passenger.full_name}</strong><small>{passenger.seat_number} · {passenger.age} yrs · {passenger.category}</small></p>)}</div>}
-        {booking.contact_email && <div className="ticket-contact">Ticket contact: {booking.contact_email}</div>}
+        {ticketContact && <div className="ticket-contact">Ticket contact: {ticketContact}</div>}
         <div className="ticket-footer">
           <span className={`verified-key ${cancelled ? "cancelled-detail" : ""}`}>
             {cancelled ? <CircleX size={14} /> : <ShieldCheck size={14} />}
@@ -116,7 +152,7 @@ function BookingSkeleton() {
   return <div className="booking-skeleton-card"><span /><span /><span /></div>;
 }
 
-export default function MyBookings({ holds, bookings, loading, onBrowse, onResumeHold, onCancelHold, onCancelBooking, onSubmitFeedback, notify }) {
+export default function MyBookings({ holds, bookings, loading, user, onBrowse, onResumeHold, onCancelHold, onCancelBooking, onSubmitFeedback, notify }) {
   const [tab, setTab] = useState("holds");
   const [feedbackBooking, setFeedbackBooking] = useState(null);
   const observedOperatorCancellations = useRef(new Set());
@@ -158,8 +194,8 @@ export default function MyBookings({ holds, bookings, loading, onBrowse, onResum
       </div>
       {loading ? <div className="booking-skeleton-list">{[1, 2, 3].map((item) => <BookingSkeleton key={item} />)}</div>
         : tab === "holds" ? activeHolds.length ? <div className="booking-list">{activeHolds.map((hold) => <HoldCard key={hold.id} hold={hold} onResume={onResumeHold} onCancel={onCancelHold} />)}</div> : <EmptyBookings title="No active holds right now" message="Browse routes to lock seats for 2 minutes and keep your place while you check out." onBrowse={onBrowse} />
-          : tab === "tickets" ? confirmedBookings.length ? <div className="ticket-list">{confirmedBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} onCancel={cancelTicket} onRateRide={setFeedbackBooking} notify={notify} />)}</div> : <EmptyBookings title="No tickets just yet" message="Browse routes, choose your seats, and your confirmed tickets will be waiting here." onBrowse={onBrowse} />
-            : cancelledBookings.length ? <div className="ticket-list">{cancelledBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} cancelled notify={notify} />)}</div> : <EmptyBookings title="No cancelled tickets" message="Cancelled bookings will be kept here for your records." onBrowse={onBrowse} />}
+          : tab === "tickets" ? confirmedBookings.length ? <div className="ticket-list">{confirmedBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} user={user} onCancel={cancelTicket} onRateRide={setFeedbackBooking} notify={notify} />)}</div> : <EmptyBookings title="No tickets just yet" message="Browse routes, choose your seats, and your confirmed tickets will be waiting here." onBrowse={onBrowse} />
+            : cancelledBookings.length ? <div className="ticket-list">{cancelledBookings.map((booking) => <TicketCard key={booking.id || booking.booking_id} booking={booking} user={user} cancelled notify={notify} />)}</div> : <EmptyBookings title="No cancelled tickets" message="Cancelled bookings will be kept here for your records." onBrowse={onBrowse} />}
       {feedbackBooking && <FeedbackModal booking={feedbackBooking} onClose={() => setFeedbackBooking(null)} onSubmitFeedback={submitFeedback} />}
     </section>
   );

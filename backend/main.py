@@ -76,6 +76,7 @@ from seed import seed_database
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("chalo")
+INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30), name="IST")
 
 CHALO_ASSISTANT_SYSTEM_PROMPT = """You are CHALO!'s friendly bus-booking support assistant.
 Answer only using these product rules. Do not invent routes, booking status, policies,
@@ -868,6 +869,14 @@ def confirm_hold(
             status_code=400,
             detail="Cannot book a bus whose departure time has already passed",
         )
+    if payload and payload.promo_code == "WEEKEND20":
+        # WEEKEND20 follows the bus departure date in IST, not the checkout date.
+        departure_in_india = as_utc(bus.departure_time).astimezone(INDIA_TIMEZONE)
+        if departure_in_india.weekday() not in {5, 6}:
+            raise HTTPException(
+                status_code=422,
+                detail="WEEKEND20 is only valid for trips departing Saturday or Sunday in India Standard Time.",
+            )
     backfill_active_hold_seats(db, bus)
     db.flush()
     hold = db.scalar(

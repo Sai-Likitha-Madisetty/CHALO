@@ -110,7 +110,7 @@ export default function BrowseDiscovery({
           >
             <span className="offer-icon"><MapPinned size={20} /></span><span className="offer-label">WEEKEND GETAWAY</span>
             <h3>Make the weekend trip count</h3>
-            <p>Get 15% off up to ₹200 on your booking.</p><span className="promo-code">{activePromoCode === "WEEKEND20" ? "WEEKEND20 applied · Remove" : "Apply WEEKEND20 · 15% off"} <Clock3 size={12} /></span>
+            <p>Get 15% off up to ₹200 on Saturday/Sunday travel dates (IST).</p><span className="promo-code">{activePromoCode === "WEEKEND20" ? "WEEKEND20 applied · Remove" : "Apply WEEKEND20 · 15% off"} <Clock3 size={12} /></span>
           </article>
         </div>
       </section>

@@ -414,22 +414,24 @@ main,
     grid-area: user;
     min-width: 0;
     gap: 8px;
+    max-width: 100%;
   }
 
   .user-pill {
     display: flex;
     min-width: 0;
+    max-width: clamp(96px, 36vw, 220px);
     gap: 6px;
   }
 
-  .user-name,
   .user-profile-icon {
     display: none;
   }
 
-  .user-email {
+  .user-name {
     display: block;
-    max-width: clamp(52px, 22vw, 130px);
+    min-width: 0;
+    max-width: clamp(52px, 22vw, 90px);
     overflow: hidden;
     color: #cbd5e1;
     font-size: 10px;
@@ -504,7 +506,7 @@ main,
   }
 
   .logout-button span {
-    display: inline;
+    display: none;
   }
 
   .hero-content,
@@ -1172,9 +1174,13 @@ main,
     gap: 5px;
   }
 
-  .user-email {
-    max-width: 72px;
-    font-size: 9px;
+  .user-pill {
+    display: flex;
+    max-width: clamp(96px, 37vw, 132px);
+  }
+
+  .user-name {
+    max-width: clamp(48px, 18vw, 72px);
   }
 
   .logout-button {

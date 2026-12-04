@@ -490,7 +490,7 @@ export default function App() {
           <footer className="site-footer"><span className="footer-brand"><ChaloBusMark className="h-7 w-auto shrink-0 object-contain" />CHALO!</span><span>Your next destination is just a booking away.</span><span>Made for the miles ahead <ArrowRight size={14} /></span></footer>
         </main>
       ) : visiblePage === "bookings" ? (
-        <main className="content-wrap page-content"><MyBookings holds={holds} bookings={bookings} loading={!bookingsLoaded} onBrowse={() => setPage("browse")} onResumeHold={resumeHold} onCancelHold={cancelHold} onCancelBooking={cancelBooking} onSubmitFeedback={submitRideFeedback} notify={notify} /></main>
+        <main className="content-wrap page-content"><MyBookings holds={holds} bookings={bookings} loading={!bookingsLoaded} user={user} onBrowse={() => setPage("browse")} onResumeHold={resumeHold} onCancelHold={cancelHold} onCancelBooking={cancelBooking} onSubmitFeedback={submitRideFeedback} notify={notify} /></main>
       ) : (
         <main className="operator-page"><OperatorDashboard user={user} notify={notify} /></main>
       )}
