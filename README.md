@@ -1,22 +1,18 @@
 # CHALO!
 
-\<div align="center">
-
 ### High-Concurrency Bus Seat Reservation, Ticketing & Fleet Operations Platform
 
 **Engineered against race conditions — featuring atomic seat holds, idempotent checkouts, a 24/7 AI travel concierge, 3D-inspired motion UI, and IST-enforced dynamic promotions.**
 
-\
+[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-VISIT%20APPLICATION-10b981?style=for-the-badge)](https://chalo-likitha24.vercel.app)
+[![GitHub Repository](https://img.shields.io/badge/GITHUB-REPOSITORY-1f2937?style=for-the-badge&logo=github)](https://github.com/Sai-Likitha-Madisetty/CHALO)
 
-
-
-
-
-
-\
-
-
-\</div>
+![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20SQLAlchemy-336791?style=flat-square&logo=postgresql&logoColor=white)
+![Frontend Host](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel)
+![Backend Host](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=black)
+![Verification](https://img.shields.io/badge/Gate%20Tests-27%2F27%20Passed-22c55e?style=flat-square)
 
 ---
 
@@ -30,17 +26,17 @@ In live ticketing environments, flash demand triggers simultaneous seat grabs, u
 
 ## Why CHALO! Stands Apart From a Standard Web App
 
-| Capability                     | Standard Booking CRUD                                                     | CHALO! Engineering Implementation                                                                                                 |
-| :----------------------------- | :------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- |
-| **Seat Contention (`G1`)**     | Naive `SELECT` + `UPDATE` causes double-bookings under concurrent traffic | Atomic concurrency locking guarantees **zero oversells** (`1` created, `N-1` rejected with `409 Conflict`)                        |
-| **Abandoned Checkouts (`G2`)** | Held seats remain blocked until manual cleanup or delayed cron sweeps     | Strict **2-minute TTL** hold lifecycle with lazy expiration release and `410 Gone` rejection on expired confirms                  |
-| **Network Retries (`G3`)**     | Duplicate clicks or timeouts generate duplicate tickets                   | End-to-end **`Idempotency-Key`** enforcement guarantees **1 booking** across repeated concurrent and sequential retries           |
-| **Access Control (`G4`)**      | Basic login check without resource-level ownership verification           | Strict user-scoped hold/booking ownership (`403 Forbidden` on cross-user confirm/cancel) + operator RBAC                          |
-| **Inventory Integrity (`G5`)** | Seat counts drift out of sync across cancellations and expirations        | Automated audit reconciliation across holds, confirmations, expirations, and cancellations                                        |
-| **24/7 Travel Concierge**      | Static FAQ page or non-functional placeholder widget                      | Built-in **CHALO! Help** assistant powered by **Google Gemini** with automatic deterministic fallback when offline or unkeyed     |
-| **Motion & Visual Craft**      | Plain static tables and abrupt screen transitions                         | 3D-inspired animated bus welcome transition, interactive Lower/Upper sleeper deck selector, and express digital boarding passes   |
-| **Promo & Pricing Integrity**  | Frontend-only discount math vulnerable to tampering                       | Server-validated promo engine (`WEEKEND20` enforced against **Asia/Kolkata IST** departure dates, `FIRSTCHALO`, and Student Pass) |
-| **Account & OTP Security**     | Unthrottled reset links with user-enumeration leaks                       | Enumeration-safe password reset with timed OTP codes, single-use invalidation, and 5-attempt brute-force lockout                  |
+| Capability | Standard Booking CRUD | CHALO! Engineering Implementation |
+| :--- | :--- | :--- |
+| **Seat Contention (`G1`)** | Naive `SELECT` + `UPDATE` causes double-bookings under concurrent traffic | Atomic concurrency locking guarantees **zero oversells** (`1` created, `N-1` rejected with `409 Conflict`) |
+| **Abandoned Checkouts (`G2`)** | Held seats remain blocked until manual cleanup or delayed cron sweeps | Strict **2-minute TTL** hold lifecycle with lazy expiration release and `410 Gone` rejection on expired confirms |
+| **Network Retries (`G3`)** | Duplicate clicks or timeouts generate duplicate tickets | End-to-end **`Idempotency-Key`** enforcement guarantees **1 booking** across repeated concurrent and sequential retries |
+| **Access Control (`G4`)** | Basic login check without resource-level ownership verification | Strict user-scoped hold/booking ownership (`403 Forbidden` on cross-user confirm/cancel) + operator RBAC |
+| **Inventory Integrity (`G5`)** | Seat counts drift out of sync across cancellations and expirations | Automated audit reconciliation across holds, confirmations, expirations, and cancellations |
+| **24/7 Travel Concierge** | Static FAQ page or non-functional placeholder widget | Built-in **CHALO! Help** assistant powered by **Google Gemini** with automatic deterministic fallback when offline or unkeyed |
+| **Motion & Visual Craft** | Plain static tables and abrupt screen transitions | 3D-inspired animated bus welcome transition, interactive Lower/Upper sleeper deck selector, and express digital boarding passes |
+| **Promo & Pricing Integrity** | Frontend-only discount math vulnerable to tampering | Server-validated promo engine (`WEEKEND20` enforced against **Asia/Kolkata IST** departure dates, `FIRSTCHALO`, and Student Pass) |
+| **Account & OTP Security** | Unthrottled reset links with user-enumeration leaks | Enumeration-safe password reset with timed OTP codes, single-use invalidation, and 5-attempt brute-force lockout |
 
 ---
 
@@ -82,34 +78,39 @@ In live ticketing environments, flash demand triggers simultaneous seat grabs, u
 
 ### Frontend
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=react,vite,css](https://skillicons.dev/icons?i=react,vite,css)" alt="React, Vite and CSS" /> \</div>
+![React](https://skillicons.dev/icons?i=react)
+![Vite](https://skillicons.dev/icons?i=vite)
+![CSS](https://skillicons.dev/icons?i=css)
 
-| Technology                 | Purpose                                                                                                     |
-| :------------------------- | :---------------------------------------------------------------------------------------------------------- |
-| **React**                  | Component-driven UI for route discovery, interactive sleeper deck maps, checkout modal, and boarding passes |
-| **Vite**                   | High-speed frontend bundler and production environment configuration (`VITE_API_URL`)                       |
+| Technology | Purpose |
+| :--- | :--- |
+| **React** | Component-driven UI for route discovery, interactive sleeper deck maps, checkout modal, and boarding passes |
+| **Vite** | High-speed frontend bundler and production environment configuration (`VITE_API_URL`) |
 | **Custom CSS & Motion UI** | 3D-inspired bus transition animations, responsive mobile/desktop header & drawer layouts, and visual polish |
 
 ### Backend & Verification
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=python,fastapi](https://skillicons.dev/icons?i=python,fastapi)" alt="Python and FastAPI" /> \</div>
+![Python](https://skillicons.dev/icons?i=python)
+![FastAPI](https://skillicons.dev/icons?i=fastapi)
 
-| Technology                           | Purpose                                                                                                         |
-| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| **Python & FastAPI**                 | Async REST API, booking state machine, RBAC middleware, IST promo validation, and OpenAPI schema                |
+| Technology | Purpose |
+| :--- | :--- |
+| **Python & FastAPI** | Async REST API, booking state machine, RBAC middleware, IST promo validation, and OpenAPI schema |
 | **SQLAlchemy & PostgreSQL / SQLite** | Relational persistence for users, buses, seat holds, idempotency records, bookings, OTPs, and post-ride reviews |
-| **Google Gemini + Fallback Engine**  | Role-aware 24/7 support concierge with deterministic fallback resilience                                        |
-| **pytest & asyncio**                 | Automated verification suite (**27/27 passing tests**) + live concurrency/idempotency stress runner             |
+| **Google Gemini + Fallback Engine** | Role-aware 24/7 support concierge with deterministic fallback resilience |
+| **pytest & asyncio** | Automated verification suite (**27/27 passing tests**) + live concurrency/idempotency stress runner |
 
 ### Infrastructure & Deployment
 
-\<div align="left"> \<img src="[https://skillicons.dev/icons?i=vercel,git,github](https://skillicons.dev/icons?i=vercel,git,github)" alt="Vercel, Git and GitHub" /> \</div>
+![Vercel](https://skillicons.dev/icons?i=vercel)
+![Git](https://skillicons.dev/icons?i=git)
+![GitHub](https://skillicons.dev/icons?i=github)
 
-| Technology       | Purpose                                                                                         |
-| :--------------- | :---------------------------------------------------------------------------------------------- |
-| **Vercel**       | Production SPA hosting with client-side routing rewrites (`https://chalo-likitha24.vercel.app`) |
-| **Render**       | Hosted FastAPI backend service (`https://chalo-backend-cdyk.onrender.com`)                      |
-| **Git & GitHub** | Version control, automated deployment pipelines, and source hosting                             |
+| Technology | Purpose |
+| :--- | :--- |
+| **Vercel** | Production SPA hosting with client-side routing rewrites (`https://chalo-likitha24.vercel.app`) |
+| **Render** | Hosted FastAPI backend service (`https://chalo-backend-cdyk.onrender.com`) |
+| **Git & GitHub** | Version control, automated deployment pipelines, and source hosting |
 
 ---
 
@@ -179,13 +180,23 @@ git clone https://github.com/Sai-Likitha-Madisetty/CHALO.git
 cd CHALO/backend
 
 python -m venv .venv
+```
 
-# Windows PowerShell:
+**Windows PowerShell:**
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
 
-# macOS / Linux:
-# source .venv/bin/activate
+**macOS / Linux:**
 
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies and start the backend:
+
+```bash
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
@@ -195,12 +206,15 @@ uvicorn main:app --reload
 Open another terminal:
 
 ```bash
-cd ../frontend
+cd CHALO/frontend
 npm install
+```
 
-# Set VITE_API_URL=http://127.0.0.1:8000 in .env
-# when running against the local backend.
+Set `VITE_API_URL=http://127.0.0.1:8000` in your frontend `.env` file.
 
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
@@ -214,12 +228,31 @@ pytest -v
 
 ---
 
-\<div align="center">
+## Live Application
 
-**Engineered for zero oversells. Designed for effortless travel.**
+| Component | Platform | Link |
+| :--- | :--- | :--- |
+| **Frontend** | Vercel | [Visit CHALO!](https://chalo-likitha24.vercel.app) |
+| **Backend** | Render | [Backend Service](https://chalo-backend-cdyk.onrender.com) |
+| **Source Code** | GitHub | [View Repository](https://github.com/Sai-Likitha-Madisetty/CHALO) |
 
-If **CHALO!** impressed you with its concurrency guarantees, animated booking experience, or AI concierge fallback architecture, consider giving this repository a **Star**.
+---
 
-*Hold cleanly. Confirm once. Travel smarter.*
+## Project Highlights
 
-\</div>
+- Built a full-stack intercity bus booking and fleet management platform.
+- Implemented atomic seat reservation to prevent double bookings.
+- Added automatic seat release using a 2-minute reservation timer.
+- Implemented idempotent booking confirmation to prevent duplicate bookings.
+- Developed an AI-powered travel assistant with a deterministic fallback system.
+- Added server-side fare validation and IST-based promotional offers.
+- Built separate customer and operator workflows.
+- Created automated tests for concurrency, booking reliability, security, and business rules.
+
+---
+
+### Engineered for Zero Oversells. Designed for Effortless Travel.
+
+**Hold cleanly. Confirm once. Travel smarter.**
+
+If **CHALO!** impressed you with its concurrency guarantees, animated booking experience, or AI concierge fallback architecture, consider giving this repository a ⭐.
