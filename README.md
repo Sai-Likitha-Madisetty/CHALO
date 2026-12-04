@@ -268,8 +268,24 @@ pytest -v
 
 ---
 
-### Engineered for Zero Oversells. Designed for Effortless Travel.
+<h3 align="center">
+  Built for reliable journeys. Powered by code.
+</h3>
 
-**Hold cleanly. Confirm once. Travel smarter.**
+<p align="center">
+  If CHALO! impressed you with its concurrency guarantees,
+  booking experience, or AI travel assistant, consider giving
+  this repository a star.
+  <br/>
+  Every star helps this project reach more developers.
+</p>
 
-If **CHALO!** impressed you with its concurrency guarantees, animated booking experience, or AI concierge fallback architecture, consider giving this repository a ⭐.
+<p align="center">
+  <a href="https://github.com/Sai-Likitha-Madisetty/CHALO">
+    <img src="https://img.shields.io/badge/★%20STAR%20THIS%20REPOSITORY-181717?style=for-the-badge&logo=github&logoColor=white" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>Smarter bookings. Reliable reservations. Better journeys.</sub>
+</p>
