@@ -171,9 +171,7 @@ flowchart TB
 
     F --> L["Digital Boarding Pass<br/>Booking Reference"]
     D --> M["Operator Dashboard<br/>Passenger & Seat Manifests"]
-
----
----
+```
 
 ## Verification & Quality Gates (`27/27` Tests + Live Contention Check)
 
