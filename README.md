@@ -1,20 +1,37 @@
-# CHALO!
+<h1 align="center">CHALO!</h1>
 
-### High-Concurrency Bus Seat Reservation, Ticketing & Fleet Operations Platform
+<h3 align="center">
+  High-Concurrency Bus Seat Reservation, Ticketing & Fleet Operations Platform
+</h3>
 
-**Engineered against race conditions — featuring atomic seat holds, idempotent checkouts, a 24/7 AI travel concierge, 3D-inspired motion UI, and IST-enforced dynamic promotions.**
+<p align="center">
+  <strong>
+    Engineered against race conditions — featuring atomic seat holds,
+    idempotent checkouts, a 24/7 AI travel concierge, 3D-inspired motion UI,
+    and IST-enforced dynamic promotions.
+  </strong>
+</p>
 
-[![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-VISIT%20APPLICATION-10b981?style=for-the-badge)](https://chalo-likitha24.vercel.app)
-[![GitHub Repository](https://img.shields.io/badge/GITHUB-REPOSITORY-1f2937?style=for-the-badge&logo=github)](https://github.com/Sai-Likitha-Madisetty/CHALO)
+<p align="center">
+  <a href="https://chalo-likitha24.vercel.app">
+    <img src="https://img.shields.io/badge/LIVE%20DEMO-VISIT%20APPLICATION-10b981?style=for-the-badge" />
+  </a>
+  <a href="https://github.com/Sai-Likitha-Madisetty/CHALO">
+    <img src="https://img.shields.io/badge/GITHUB-REPOSITORY-1f2937?style=for-the-badge&logo=github" />
+  </a>
+</p>
 
-![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2F%20SQLAlchemy-336791?style=flat-square&logo=postgresql&logoColor=white)
-![Frontend Host](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel)
-![Backend Host](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=black)
-![Verification](https://img.shields.io/badge/Gate%20Tests-27%2F27%20Passed-22c55e?style=flat-square)
+<p align="center">
+  <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20Python-009688?style=flat-square&logo=fastapi&logoColor=white" />
+  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?style=flat-square&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL%20%2F%20SQLAlchemy-336791?style=flat-square&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel" />
+  <img src="https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=black" />
+  <img src="https://img.shields.io/badge/Gate%20Tests-27%2F27%20Passed-22c55e?style=flat-square" />
+</p>
 
 ---
+
 
 ## Overview
 
