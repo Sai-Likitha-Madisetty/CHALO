@@ -114,7 +114,6 @@ In live ticketing environments, flash demand triggers simultaneous seat grabs, u
 | :--- | :--- |
 | **Python & FastAPI** | Async REST API, booking state machine, RBAC middleware, IST promo validation, and OpenAPI schema |
 | **SQLAlchemy & PostgreSQL / SQLite** | Relational persistence for users, buses, seat holds, idempotency records, bookings, OTPs, and post-ride reviews |
-| **Google Gemini + Fallback Engine** | Role-aware 24/7 support concierge with deterministic fallback resilience |
 | **pytest & asyncio** | Automated verification suite (**27/27 passing tests**) + live concurrency/idempotency stress runner |
 
 ### Infrastructure & Deployment
