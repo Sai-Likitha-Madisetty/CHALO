@@ -173,6 +173,7 @@ flowchart TB
     D --> M["Operator Dashboard<br/>Passenger & Seat Manifests"]
 
 ---
+---
 
 ## Verification & Quality Gates (`27/27` Tests + Live Contention Check)
 
