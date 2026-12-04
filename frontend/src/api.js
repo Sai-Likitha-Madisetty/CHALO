@@ -51,7 +51,7 @@ export const busApi = {
       : { seats_count: selection };
     return api.post(`/api/buses/${busId}/hold`, payload).then((response) => response.data);
   },
-  create: (details) => api.post("/api/buses", details).then((response) => response.data),
+  create: (details) => api.post("/api/operator/buses", details).then((response) => response.data),
 };
 
 export const operatorApi = {

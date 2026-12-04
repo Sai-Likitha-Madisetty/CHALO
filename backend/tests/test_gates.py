@@ -69,9 +69,24 @@ async def create_user(client, email: str):
 
 
 async def create_bus(client, token: str, total_seats: int = 5, route_name: str = "Test Express"):
+    profile = await client.get("/api/auth/me", headers=auth(token))
+    assert profile.status_code == 200, profile.text
+    operator_token = token
+    if profile.json()["role"] != "operator":
+        operator = await client.post(
+            "/api/auth/register",
+            json={
+                "name": "Test Operator",
+                "email": f"test-operator-{uuid4().hex}@example.com",
+                "password": "Travel123!",
+                "role": "operator",
+            },
+        )
+        assert operator.status_code == 201, operator.text
+        operator_token = operator.json()["access_token"]
     response = await client.post(
-        "/api/buses",
-        headers={"Authorization": f"Bearer {token}"},
+        "/api/operator/buses",
+        headers=auth(operator_token),
         json={
             "route_name": route_name,
             "origin": "Ongole",
@@ -369,6 +384,20 @@ async def test_g4_foreign_user_cannot_confirm_or_cancel_hold(client):
     )
     assert confirmation.status_code == 403
     assert cancellation.status_code == 403
+
+    key = str(uuid4())
+    confirmed = await client.post(
+        f"/api/holds/{hold_id}/confirm",
+        headers={**auth(owner["access_token"]), "Idempotency-Key": key},
+        json={"idempotency_key": key},
+    )
+    assert confirmed.status_code == 200
+    foreign_booking_cancel = await client.post(
+        f"/api/bookings/{confirmed.json()['id']}/cancel",
+        headers=auth(other["access_token"]),
+        json={"reason": "Change of plans"},
+    )
+    assert foreign_booking_cancel.status_code == 403
     assert (await audit(client, bus["id"]))["is_balanced"] is True
 
 
@@ -391,8 +420,20 @@ async def test_customers_cannot_list_buses_through_operator_endpoint(client):
     assert response.status_code == 403
     assert response.json()["detail"] == "Only operator accounts can list buses"
 
-    legacy_route = await create_bus(client, customer["access_token"])
-    assert legacy_route["operator_id"] is not None
+    legacy_route = await client.post(
+        "/api/buses",
+        headers=auth(customer["access_token"]),
+        json={
+            "route_name": "Legacy customer route",
+            "origin": "Ongole",
+            "destination": "Hyderabad",
+            "bus_type": "AC Seater",
+            "departure_time": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
+            "price_inr": 799,
+            "total_seats": 24,
+        },
+    )
+    assert legacy_route.status_code == 403
 
 
 @pytest.mark.asyncio
@@ -908,6 +949,58 @@ async def test_g5_audit_reconciles_holds_confirmations_expiry_and_cancellations(
     assert cancelled_history["seat_numbers"] == ["A1", "A2"]
     assert cancelled_history["cancellation_reason"] == "Change of plans"
     assert cancelled_history["refund_amount"] == 1618.2
+
+
+@pytest.mark.asyncio
+async def test_restart_releases_expired_holds_and_reconciles_persisted_inventory(client):
+    user = await create_user(client, "restart-audit@example.com")
+    bus = await create_bus(client, user["access_token"], total_seats=5)
+
+    booking_hold = await client.post(
+        f"/api/buses/{bus['id']}/hold",
+        headers=auth(user["access_token"]),
+        json={"seats_count": 1},
+    )
+    booking_key = str(uuid4())
+    booking = await client.post(
+        f"/api/holds/{booking_hold.json()['id']}/confirm",
+        headers={**auth(user["access_token"]), "Idempotency-Key": booking_key},
+        json={"idempotency_key": booking_key},
+    )
+    assert booking.status_code == 200
+    active_hold = await client.post(
+        f"/api/buses/{bus['id']}/hold",
+        headers=auth(user["access_token"]),
+        json={"seats_count": 1},
+    )
+    expired_hold = await client.post(
+        f"/api/buses/{bus['id']}/hold",
+        headers=auth(user["access_token"]),
+        json={"seats_count": 1},
+    )
+    assert active_hold.status_code == expired_hold.status_code == 201
+
+    with SessionLocal() as session:
+        session.get(Hold, expired_hold.json()["id"]).expires_at = (
+            datetime.now(timezone.utc) - timedelta(seconds=1)
+        )
+        session.get(Bus, bus["id"]).available_seats = 0
+        session.commit()
+
+    async with app.router.lifespan_context(app):
+        pass
+
+    with SessionLocal() as session:
+        assert session.get(Hold, expired_hold.json()["id"]).status == "EXPIRED"
+        assert session.get(Hold, active_hold.json()["id"]).status == "ACTIVE"
+
+    inventory = await audit(client, bus["id"])
+    assert inventory["available_seats"] == 3
+    assert inventory["active_holds_seats"] == 1
+    assert inventory["confirmed_seats"] == 1
+    history = await client.get("/api/bookings/me", headers=auth(user["access_token"]))
+    assert history.status_code == 200
+    assert any(item["id"] == booking.json()["id"] for item in history.json())
 
 
 @pytest.mark.asyncio

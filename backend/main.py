@@ -38,6 +38,7 @@ from crud import (
     find_booking_by_key,
     hold_payload,
     OPERATOR_CANCELLATION_REASON,
+    reconcile_bus_inventory,
     release_expired_holds,
     ride_feedback_payload,
     seat_index_from_label,
@@ -335,10 +336,13 @@ async def lifespan(_app: FastAPI):
     migrate_existing_schema()
     with SessionLocal() as session:
         seed_database(session)
+        release_expired_holds(session)
         backfill_booking_seats(session)
-        for bus in session.scalars(select(Bus).order_by(Bus.id)).all():
+        buses = session.scalars(select(Bus).order_by(Bus.id).with_for_update()).all()
+        for bus in buses:
             ensure_bus_seats(session, bus)
             backfill_active_hold_seats(session, bus)
+            reconcile_bus_inventory(session, bus)
         session.commit()
     sweeper = asyncio.create_task(expiry_sweeper(), name="chalo-hold-expiry-sweeper")
     try:
@@ -1209,6 +1213,7 @@ def create_bus(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    require_operator_account(current_user)
     release_expired_holds(db)
     departure = payload.departure_time
     if departure.tzinfo is None:

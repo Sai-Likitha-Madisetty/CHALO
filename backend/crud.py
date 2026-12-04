@@ -283,6 +283,28 @@ def cancellation_amounts(booking: Booking) -> tuple[float, float, float]:
     return float(fare), float(fee), float(fare - fee)
 
 
+def reconcile_bus_inventory(session: Session, bus: Bus) -> None:
+    active_hold_seats = session.scalar(
+        select(func.coalesce(func.sum(Hold.seats_count), 0)).where(
+            Hold.bus_id == bus.id,
+            Hold.status == "ACTIVE",
+            Hold.expires_at > utc_now(),
+        )
+    ) or 0
+    confirmed_seats = session.scalar(
+        select(func.coalesce(func.sum(Booking.seats_count), 0)).where(
+            Booking.bus_id == bus.id,
+            Booking.status == "CONFIRMED",
+        )
+    ) or 0
+    reserved_seats = int(active_hold_seats) + int(confirmed_seats)
+    if reserved_seats > bus.total_seats:
+        raise RuntimeError(
+            f"Bus {bus.id} has {reserved_seats} active or confirmed seats but capacity is {bus.total_seats}"
+        )
+    bus.available_seats = bus.total_seats - reserved_seats
+
+
 def find_booking_by_key(session: Session, key: str, user_id: str) -> Booking | None:
     return session.scalar(
         select(Booking)
